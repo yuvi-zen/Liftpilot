@@ -1,0 +1,8 @@
+{
+  "_note": "Single place for the student's details. Used by docs/build_report.py and docs/build_proposal.py. Edit here, rebuild the documents.",
+  "name": "Uwaid Munir",
+  "student_id": "23i-2574",
+  "course": "AI-4015 Agentic AI",
+  "assignment": "Individual Assignment - Persistent-Memory Agent",
+  "project": "LiftPilot - a persistent gym-progression agent"
+}

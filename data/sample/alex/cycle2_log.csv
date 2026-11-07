@@ -1,0 +1,17 @@
+date,session,exercise_id,set_no,reps,weight_kg,difficulty,status,note
+2026-10-07,B,SQ,1,5,65,4,done,
+2026-10-07,B,SQ,2,5,65,4,done,
+2026-10-07,B,SQ,3,5,65,4,done,
+2026-10-07,B,BP,1,5,52.5,5,done,last reps slowed a lot
+2026-10-07,B,BP,2,4,52.5,5,done,
+2026-10-07,B,BP,3,3,52.5,5,done,
+2026-10-07,B,BR,1,8,47.5,3,done,
+2026-10-07,B,BR,2,8,47.5,3,done,
+2026-10-07,B,BR,3,8,47.5,3,done,
+2026-10-07,B,OHP,1,8,14,3,done,
+2026-10-07,B,OHP,2,8,14,3,done,
+2026-10-07,B,OHP,3,8,14,3,done,
+2026-10-07,B,LPD,1,10,42.5,3,done,
+2026-10-07,B,LPD,2,10,42.5,3,done,
+2026-10-07,B,LPD,3,10,42.5,3,done,
+2026-10-09,C,,,,,,missed,work deadline

@@ -1,0 +1,13 @@
+exercise_id,name,muscle_group,movement_pattern,equipment_required,increment_kg,default_sets,default_reps,load_ratio
+SQ,Back Squat,legs,squat,"barbell,squat_rack",5,3,5,1.0
+GSQ,Goblet Squat,legs,squat,dumbbells,2,3,8,0.30
+LP,Leg Press,legs,squat,leg_press_machine,5,3,10,1.6
+BP,Bench Press,chest,horizontal_push,"barbell,flat_bench",2.5,3,5,1.0
+DBP,Dumbbell Bench Press,chest,horizontal_push,"dumbbells,flat_bench",2,3,8,0.38
+BR,Barbell Row,back,horizontal_pull,barbell,2.5,3,8,1.0
+DBR,One-Arm Dumbbell Row,back,horizontal_pull,"dumbbells,flat_bench",2,3,10,0.40
+SCR,Seated Cable Row,back,horizontal_pull,cable_machine,2.5,3,10,0.90
+OHP,Dumbbell Shoulder Press,shoulders,vertical_push,dumbbells,2,3,8,0.35
+BOHP,Barbell Overhead Press,shoulders,vertical_push,barbell,2.5,3,5,1.0
+LPD,Lat Pulldown,back,vertical_pull,cable_machine,2.5,3,10,1.0
+RDL,Romanian Deadlift,legs,hinge,barbell,5,3,8,1.0

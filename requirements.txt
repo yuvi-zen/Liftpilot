@@ -1,0 +1,7 @@
+# Runtime (pinned to the versions the evaluation was run with)
+pydantic==2.13.5
+openpyxl==3.1.5
+python-dotenv==1.2.3
+# Tests and report generation
+pytest==9.1.1
+python-docx==1.2.0

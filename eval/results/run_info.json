@@ -1,0 +1,12 @@
+{
+  "started_utc": "2026-10-28T06:53:09.423692+00:00",
+  "finished_utc": "2026-10-28T06:53:30.913331+00:00",
+  "provider": "OFFLINE rule-based stand-in (deterministic; NOT an LLM)",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v180-x86_64-with-glibc2.39",
+  "pydantic": "2.13.5",
+  "openpyxl": "3.1.5",
+  "expectations_sha256": "33db1280e4f568f10d3485d3054d1b30d8b447a87af1246074b83e6a658e55ed",
+  "groq_model": null,
+  "cli_invocations": 61
+}

@@ -1,0 +1,29 @@
+{
+  "user_id": "casey",
+  "display_name": "Casey (fictional)",
+  "goal": "strength",
+  "days_per_week": 3,
+  "units": "kg",
+  "equipment": [
+    "barbell",
+    "squat_rack",
+    "flat_bench",
+    "dumbbells",
+    "cable_machine",
+    "leg_press_machine"
+  ],
+  "program": [
+    "SQ",
+    "BP",
+    "BR",
+    "OHP",
+    "LPD"
+  ],
+  "starting_weights_kg": {
+    "SQ": 60,
+    "BP": 50,
+    "BR": 45,
+    "OHP": 14,
+    "LPD": 40
+  }
+}

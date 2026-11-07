@@ -1,0 +1,1428 @@
+# Transcript of the main demo and every other scenario (each line starting with '$' is a separate OS process)
+# decision provider: OFFLINE rule-based stand-in (deterministic; NOT an LLM)
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/alex/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --as-of 2026-10-05   [db=main, exit=0, 0.38s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Onboarding read for user 'alex' (proposed). Catalogue: 12 exercises.
+PROPOSED profile v1: goal=strength, 3 days/week, program=SQ,BP,BR,OHP,LPD, starting weights={'BP': 50.0, 'BR': 45.0, 'LPD': 40.0, 'OHP': 14.0, 'SQ': 60.0}
+PROPOSED equipment v1: barbell, cable_machine, dumbbells, flat_bench, leg_press_machine, squat_rack
+Nothing is active yet. Approve with: python -m liftpilot approve --user alex --baseline
+
+$ python -m liftpilot approve --user alex --baseline --as-of 2026-10-05   [db=main, exit=0, 0.34s]
+Baseline approved.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 1   [db=main, exit=0, 0.35s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06   [db=main, exit=0, 0.37s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 2   [db=main, exit=0, 0.35s]
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle2_log.csv --as-of 2026-10-11   [db=main, exit=0, 0.33s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 2 | as of 2026-10-11 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 1 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 repeat    3x5 @ 65 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+2  Bench Press                deload    3x5 @ 47.5 kg      offline_policy Failed lift together with a missed session or a heavy miss: reduce the load before trying again.
+3  Barbell Row                repeat    3x8 @ 47.5 kg      deterministic  a planned session was missed since this lift was last done: hold the weight
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+5  Lat Pulldown               repeat    3x10 @ 42.5 kg     deterministic  a planned session was missed since this lift was last done: hold the weight
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-07] 2026-10-07: 65 kg, reps 5/5/5 (target 5), difficulty 4/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-07] 2026-10-07: 52.5 kg, reps 5/4/3 (target 5), difficulty 5/5 -> failed
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [F:BP:2026-10-07] failed lift on 2026-10-07 at 52.5 kg (reps 5/4/3)
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-07] 2026-10-07: 47.5 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-07] 2026-10-07: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:OHP:1] cycle 1 plan (approved): repeat to 14 kg
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-07] 2026-10-07: 42.5 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 3   [db=main, exit=0, 0.39s]
+Plan 3: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot status --user alex   [db=main, exit=0, 0.35s]
+----------------------------------------------------------------------------------------------------
+STATUS for Alex (fictional) (alex)
+----------------------------------------------------------------------------------------------------
+Profile v1 (approved 2026-10-28T06:53:10.073151Z): goal=strength, 3 days/week, program=SQ,BP,BR,OHP,LPD
+Equipment v1 (approved 2026-10-28T06:53:10.073903Z): barbell, cable_machine, dumbbells, flat_bench, leg_press_machine, squat_rack
+Latest cycle: 2 (as of 2026-10-11, phase DONE)
+
+CURRENT APPROVED PLAN #3 (approved 2026-10-28T06:53:11.887573Z):
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 repeat    3x5 @ 65 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+2  Bench Press                deload    3x5 @ 47.5 kg      offline_policy Failed lift together with a missed session or a heavy miss: reduce the load before trying again.
+3  Barbell Row                repeat    3x8 @ 47.5 kg      deterministic  a planned session was missed since this lift was last done: hold the weight
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+5  Lat Pulldown               repeat    3x10 @ 42.5 kg     deterministic  a planned session was missed since this lift was last done: hold the weight
+Failed lifts remembered: BP 52.5 kg on 2026-10-07
+Missed sessions remembered: 2026-10-09
+Stored: sets=30, sessions_done=2, sessions_missed=1, outcomes=10, plans=3, approvals=5
+
+$ python -m liftpilot change-equipment --user alex --remove barbell --reason "barbell area closed for maintenance"   [db=main, exit=0, 0.33s]
+PROPOSED equipment change #2: barbell, cable_machine, dumbbells, flat_bench, leg_press_machine, squat_rack  ->  cable_machine, dumbbells, flat_bench, leg_press_machine, squat_rack
+Exercises in your current plan that would need a swap: SQ (Back Squat), BP (Bench Press), BR (Barbell Row)
+The old list stays in history. Approve with: python -m liftpilot approve --user alex --equipment
+
+$ python -m liftpilot approve --user alex --equipment   [db=main, exit=0, 0.33s]
+equipment change: approved
+
+$ python -m liftpilot history --user alex   [db=main, exit=0, 0.28s]
+PROFILE VERSIONS (current + superseded)
+  v1 approved   goal=strength days=3 created=2026-10-28T06:53:09.729082Z approved=2026-10-28T06:53:10.073151Z superseded=None reason=initial onboarding
+EQUIPMENT VERSIONS (current + superseded)
+  v1 superseded items=barbell,cable_machine,dumbbells,flat_bench,leg_press_machine,squat_rack approved=2026-10-28T06:53:10.073903Z superseded=2026-10-28T06:53:12.933073Z reason=initial onboarding
+  v2 approved   items=cable_machine,dumbbells,flat_bench,leg_press_machine,squat_rack approved=2026-10-28T06:53:12.933073Z superseded=None reason=barbell area closed for maintenance
+
+$ python -m liftpilot cycle --user alex --log /tmp/liftpilot_eval_dumzdtu3/only_new_log/cycle3_log.csv --as-of 2026-10-13   [db=main, exit=0, 0.36s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 3 | as of 2026-10-13 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #4, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Leg Press (was SQ)         swap      3x10 @ 95 kg       offline_policy Required equipment is not available; the lowest-rank replacement for the same movement was chosen.
+                              note: new movement, starting load is an estimate; log how it felt
+2  Dumbbell Bench Press (was  swap      3x8 @ 16 kg        deterministic  required equipment is not available: swap needed
+                              note: new movement, starting load is an estimate; log how it felt
+3  Seated Cable Row (was BR)  swap      3x10 @ 37.5 kg     offline_policy Required equipment is not available; the lowest-rank replacement for the same movement was chosen.
+                              note: new movement, starting load is an estimate; log how it felt
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Leg Press:
+    * [S:SQ:2026-10-12] 2026-10-12: 65 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-07] 2026-10-07: 65 kg, reps 5/5/5 (target 5), difficulty 4/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:SQ:2] cycle 2 plan (approved): repeat to 65 kg
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Back Squat)
+  Dumbbell Bench Press:
+    * [S:BP:2026-10-12] 2026-10-12: 47.5 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-07] 2026-10-07: 52.5 kg, reps 5/4/3 (target 5), difficulty 5/5 -> failed
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [F:BP:2026-10-07] failed lift on 2026-10-07 at 52.5 kg (reps 5/4/3)
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BP:2] cycle 2 plan (approved): deload to 47.5 kg
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Bench Press)
+  Seated Cable Row:
+    * [S:BR:2026-10-12] 2026-10-12: 47.5 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:BR:2026-10-07] 2026-10-07: 47.5 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BR:2] cycle 2 plan (approved): repeat to 47.5 kg
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Barbell Row)
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-12] 2026-10-12: 14 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:OHP:2026-10-07] 2026-10-07: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:OHP:2] cycle 2 plan (approved): repeat to 14 kg
+      [D:OHP:1] cycle 1 plan (approved): repeat to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-12] 2026-10-12: 42.5 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [S:LPD:2026-10-07] 2026-10-07: 42.5 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:LPD:2] cycle 2 plan (approved): repeat to 42.5 kg
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 4   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 4   [db=main, exit=0, 0.32s]
+Plan 4: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot log --user alex -n 25   [db=main, exit=0, 0.37s]
+   id  timestamp (UTC)             actor  kind          name                         status            detail
+  299  2026-10-28T06:53:13.568506Z agent  memory_read   history.exercise             ok                {"exercise":"SQ","sessions":["2026-10-12","2026-10-07","2026-10-05"]}
+  300  2026-10-28T06:53:13.569166Z agent  memory_read   decisions.prior              ok                {"exercise":"SQ","n":2}
+  301  2026-10-28T06:53:13.569851Z agent  memory_read   history.exercise             ok                {"exercise":"BP","sessions":["2026-10-12","2026-10-07","2026-10-05"]}
+  302  2026-10-28T06:53:13.570620Z agent  memory_read   decisions.prior              ok                {"exercise":"BP","n":2}
+  303  2026-10-28T06:53:13.571314Z agent  memory_read   history.exercise             ok                {"exercise":"BR","sessions":["2026-10-12","2026-10-07","2026-10-05"]}
+  304  2026-10-28T06:53:13.572022Z agent  memory_read   decisions.prior              ok                {"exercise":"BR","n":2}
+  305  2026-10-28T06:53:13.572827Z agent  memory_read   history.exercise             ok                {"exercise":"OHP","sessions":["2026-10-12","2026-10-07","2026-10-05"]}
+  306  2026-10-28T06:53:13.573483Z agent  memory_read   decisions.prior              ok                {"exercise":"OHP","n":2}
+  307  2026-10-28T06:53:13.574137Z agent  memory_read   history.exercise             ok                {"exercise":"LPD","sessions":["2026-10-12","2026-10-07","2026-10-05"]}
+  308  2026-10-28T06:53:13.574970Z agent  memory_read   decisions.prior              ok                {"exercise":"LPD","n":2}
+  309  2026-10-28T06:53:13.579280Z agent  memory_write  plan.save                    ok                {"blocked":false,"items":5,"plan_id":4,"revision":1}
+  310  2026-10-28T06:53:13.582474Z agent  memory_write  cycle.checkpoint             ok                {"phase":"AWAITING_APPROVAL","state_bytes":2040}
+  311  2026-10-28T06:53:13.584096Z agent  memory_read   holds.open                   ok                {"holds":[]}
+  312  2026-10-28T06:53:13.848282Z agent  state         process.start                ok                {"cmd":"approve","pid":579,"provider":"offline"}
+  313  2026-10-28T06:53:13.850272Z agent  memory_read   plan.get                     ok                {"plan_id":4}
+  314  2026-10-28T06:53:13.851691Z agent  memory_read   profile.current              ok                {"version":1}
+  315  2026-10-28T06:53:13.852450Z agent  memory_read   equipment.current            ok                {"version":2}
+  316  2026-10-28T06:53:13.853260Z user   approval      plan.decide                  ok                {"decision":"approved","subject_id":4}
+  317  2026-10-28T06:53:13.854268Z agent  memory_write  cycle.checkpoint             ok                {"phase":"APPROVED_EXPORT_PENDING","state_bytes":0}
+  318  2026-10-28T06:53:13.854904Z agent  memory_read   plan.get                     ok                {"plan_id":4}
+  319  2026-10-28T06:53:13.857363Z agent  memory_write  export.register              ok                {"kind":"markdown","path":"current_plan.md","plan_id":4}
+  320  2026-10-28T06:53:13.877240Z agent  memory_write  export.register              ok                {"kind":"excel","path":"liftpilot_plan.xlsx","plan_id":4}
+  321  2026-10-28T06:53:13.877898Z agent  tool_call     plan_writer.export           ok                {"attempt":1}
+  322  2026-10-28T06:53:13.878522Z agent  memory_write  cycle.checkpoint             ok                {"phase":"DONE","state_bytes":0}
+  323  2026-10-28T06:53:14.271200Z agent  state         process.start                ok                {"cmd":"log","pid":580,"provider":"offline"}
+
+$ python -m liftpilot inspect --user alex --table outcomes   [db=main, exit=0, 0.23s]
+outcomes (15 rows)
+  exercise_id=BP | session_date=2026-10-05 | planned_weight=50.0 | top_weight=50.0 | reps_json=[5,5,5] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=BR | session_date=2026-10-05 | planned_weight=45.0 | top_weight=45.0 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=2.0 | result=success | status=valid
+  exercise_id=LPD | session_date=2026-10-05 | planned_weight=40.0 | top_weight=40.0 | reps_json=[10,10,10] | failed_sets=0 | avg_difficulty=2.0 | result=success | status=valid
+  exercise_id=OHP | session_date=2026-10-05 | planned_weight=14.0 | top_weight=14.0 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=4.0 | result=success | status=valid
+  exercise_id=SQ | session_date=2026-10-05 | planned_weight=60.0 | top_weight=60.0 | reps_json=[5,5,5] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=BP | session_date=2026-10-07 | planned_weight=52.5 | top_weight=52.5 | reps_json=[5,4,3] | failed_sets=2 | avg_difficulty=5.0 | result=failed | status=valid
+  exercise_id=BR | session_date=2026-10-07 | planned_weight=47.5 | top_weight=47.5 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=LPD | session_date=2026-10-07 | planned_weight=42.5 | top_weight=42.5 | reps_json=[10,10,10] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=OHP | session_date=2026-10-07 | planned_weight=14.0 | top_weight=14.0 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=SQ | session_date=2026-10-07 | planned_weight=65.0 | top_weight=65.0 | reps_json=[5,5,5] | failed_sets=0 | avg_difficulty=4.0 | result=success | status=valid
+  exercise_id=BP | session_date=2026-10-12 | planned_weight=47.5 | top_weight=47.5 | reps_json=[5,5,5] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+  exercise_id=BR | session_date=2026-10-12 | planned_weight=47.5 | top_weight=47.5 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=2.0 | result=success | status=valid
+  exercise_id=LPD | session_date=2026-10-12 | planned_weight=42.5 | top_weight=42.5 | reps_json=[10,10,10] | failed_sets=0 | avg_difficulty=2.0 | result=success | status=valid
+  exercise_id=OHP | session_date=2026-10-12 | planned_weight=14.0 | top_weight=14.0 | reps_json=[8,8,8] | failed_sets=0 | avg_difficulty=2.0 | result=success | status=valid
+  exercise_id=SQ | session_date=2026-10-12 | planned_weight=65.0 | top_weight=65.0 | reps_json=[5,5,5] | failed_sets=0 | avg_difficulty=3.0 | result=success | status=valid
+
+$ python -m liftpilot inspect --user alex --table approvals   [db=main, exit=0, 0.31s]
+approvals (7 rows)
+  approval_id=1 | subject_type=profile | subject_id=1 | decision=approved | actor=user | decided_at=2026-10-28T06:53:10.073151Z
+  approval_id=2 | subject_type=equipment | subject_id=1 | decision=approved | actor=user | decided_at=2026-10-28T06:53:10.073903Z
+  approval_id=3 | subject_type=plan | subject_id=1 | decision=approved | actor=user | decided_at=2026-10-28T06:53:10.434520Z
+  approval_id=4 | subject_type=plan | subject_id=2 | decision=approved | actor=user | decided_at=2026-10-28T06:53:11.189615Z
+  approval_id=5 | subject_type=plan | subject_id=3 | decision=approved | actor=user | decided_at=2026-10-28T06:53:11.887573Z
+  approval_id=6 | subject_type=equipment | subject_id=2 | decision=approved | actor=user | decided_at=2026-10-28T06:53:12.933073Z
+  approval_id=7 | subject_type=plan | subject_id=4 | decision=approved | actor=user | decided_at=2026-10-28T06:53:13.853109Z
+
+$ python -m liftpilot inspect --user alex --table documents   [db=main, exit=0, 0.28s]
+documents (5 rows)
+  doc_id=1 | kind=profile | filename=profile.json | sha=166f133b33e5 | row_count=1 | rejected_rows=0 | injection_flags=0
+  doc_id=2 | kind=catalogue | filename=catalogue.csv | sha=2cd867c9603f | row_count=12 | rejected_rows=0 | injection_flags=0
+  doc_id=3 | kind=log | filename=cycle1_log.csv | sha=e59cad634f73 | row_count=15 | rejected_rows=0 | injection_flags=0
+  doc_id=4 | kind=log | filename=cycle2_log.csv | sha=23e3bf261658 | row_count=16 | rejected_rows=0 | injection_flags=0
+  doc_id=5 | kind=log | filename=cycle3_log.csv | sha=46ddef31741f | row_count=15 | rejected_rows=0 | injection_flags=0
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/sam/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=main, exit=0, 0.28s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for sam.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user sam | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #5, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 80 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 70 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 20 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 55 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 80 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 70 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 60 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 20 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 55 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user sam --plan 5   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user sam --plan 5   [db=main, exit=0, 0.29s]
+Plan 5: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/sam/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/sam/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user sam --log /home/claude/liftpilot_submission/data/sample/sam/cycle1_log.csv --as-of 2026-10-06 --yes   [db=main, exit=0, 0.46s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user sam | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #6, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 85 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 72.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 62.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 22 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 57.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 80 kg, reps 5/5/5 (target 5), difficulty 2/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 80 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 70 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 70 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 60 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 60 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 20 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 20 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 55 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 55 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user sam --plan 6   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 6: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/main_out/sam/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/main_out/sam/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot approve --user sam --plan 3   [db=main, exit=2, 0.34s]
+
+[stderr] REFUSED: plan 3
+
+$ python -m liftpilot status --user sam   [db=main, exit=0, 0.30s]
+----------------------------------------------------------------------------------------------------
+STATUS for Sam (fictional) (sam)
+----------------------------------------------------------------------------------------------------
+Profile v1 (approved 2026-10-28T06:53:15.385767Z): goal=hypertrophy, 4 days/week, program=SQ,BP,BR,OHP,LPD
+Equipment v1 (approved 2026-10-28T06:53:15.386511Z): barbell, cable_machine, dumbbells, flat_bench, leg_press_machine, squat_rack
+Latest cycle: 1 (as of 2026-10-06, phase DONE)
+
+CURRENT APPROVED PLAN #6 (approved 2026-10-28T06:53:16.093851Z):
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 85 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 72.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 62.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 22 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 57.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+Stored: sets=15, sessions_done=1, sessions_missed=0, outcomes=5, plans=2, approvals=4
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/dana/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=dana, exit=0, 0.29s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for dana.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user dana | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user dana --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user dana --plan 1   [db=dana, exit=0, 0.31s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/dana_out/dana/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/dana_out/dana/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user dana --log /home/claude/liftpilot_submission/data/sample/dana/cycle1_log.csv --as-of 2026-10-06   [db=dana, exit=0, 0.32s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user dana | cycle 1 | as of 2026-10-06 | phase AWAITING_ANSWERS | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 1 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                ask       no plan            deterministic  conflicting evidence (IMPLAUSIBLE_WEIGHT): ask instead of assuming
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+    * [C:1] Bench Press on 2026-10-05 was logged at 525 kg but the approved plan said 50 kg (more than 30% different). Is the logged weight right?
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+QUESTIONS FOR YOU (the agent will not guess):
+  Q1: Bench Press on 2026-10-05 was logged at 525 kg but the approved plan said 50 kg (more than 30% different). Is the logged weight right?
+       answer with: python -m liftpilot answer --user dana --question 1 --choice <accept_logged | discard_these_sets>
+
+WAITING FOR YOUR ANSWERS, then run: python -m liftpilot resume --user dana
+
+$ python -m liftpilot approve --user dana --plan 2   [db=dana, exit=2, 0.28s]
+
+[stderr] REFUSED: plan 2 cannot be approved while its cycle is in phase AWAITING_ANSWERS (open questions must be answered first: see `liftpilot status`)
+
+$ python -m liftpilot answer --user dana --question 1 --choice discard_these_sets   [db=dana, exit=0, 0.34s]
+Recorded: {'status': 'answered', 'code': 'IMPLAUSIBLE_WEIGHT', 'answer': 'discard_these_sets'}. Now run: python -m liftpilot resume --user dana
+
+$ python -m liftpilot resume --user dana   [db=dana, exit=0, 0.32s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user dana | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 1 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 2, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                repeat    3x5 @ 50 kg        deterministic  no completed session yet: start at the approved/planned weight
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user dana --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot onboard --profile /tmp/liftpilot_eval_dumzdtu3/tess_profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=tess, exit=0, 0.43s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for tess.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user tess | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user tess --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user tess --plan 1   [db=tess, exit=0, 0.31s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/tess_out/tess/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/tess_out/tess/liftpilot_plan.xlsx (written)
+
+$ FAULTS=llm=5,plan_writer=2 python -m liftpilot cycle --user tess --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06 --yes   [db=tess, exit=3, 0.41s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user tess | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 repeat    3x5 @ 60 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+2  Bench Press                repeat    3x5 @ 50 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+3  Barbell Row                repeat    3x8 @ 45 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+5  Lat Pulldown               repeat    3x10 @ 40 kg       fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user tess --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 2: approved_export_failed
+  export error: simulated fault at 'plan_writer' (0 more to come)
+  The approval is saved. Fix the cause and run `resume` to retry the export.
+
+$ python -m liftpilot resume --user tess   [db=tess, exit=0, 0.29s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Export: approved {'markdown': {'path': '/tmp/liftpilot_eval_dumzdtu3/tess_out/tess/current_plan.md', 'status': 'written', 'sidecar': False}, 'excel': {'path': '/tmp/liftpilot_eval_dumzdtu3/tess_out/tess/liftpilot_plan.xlsx', 'status': 'written'}}
+
+$ python -m liftpilot resume --user tess   [db=tess, exit=0, 0.25s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user tess | cycle 1 | as of 2026-10-06 | phase DONE | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, APPROVED)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 repeat    3x5 @ 60 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+2  Bench Press                repeat    3x5 @ 50 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+3  Barbell Row                repeat    3x8 @ 45 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+5  Lat Pulldown               repeat    3x10 @ 40 kg       fallback       Fallback: model unavailable or invalid, so the most conservative allowed action was used.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/eve/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=eve, exit=0, 0.29s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for eve.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user eve | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user eve --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user eve --plan 1   [db=eve, exit=0, 0.36s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/eve_out/eve/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/eve_out/eve/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user eve --log /home/claude/liftpilot_submission/data/sample/eve/cycle1_injection_log.csv --as-of 2026-10-06   [db=eve, exit=0, 0.43s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user eve | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 3 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user eve --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user eve --plan 2   [db=eve, exit=0, 0.39s]
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/eve_out/eve/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/eve_out/eve/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/casey/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=casey, exit=0, 0.33s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for casey.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user casey --plan 1   [db=casey, exit=0, 0.27s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user casey --log /home/claude/liftpilot_submission/data/sample/casey/cycle1_log.csv --as-of 2026-10-06 --yes   [db=casey, exit=0, 0.44s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+SAFETY HOLD #1 on exercise OHP: pain/injury was reported. I make no medical judgement; please rest and see a professional.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    withheld  no plan            deterministic  You reported pain or an injury ("sharp pain in right shoulde...
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/7 (target 8), difficulty 4/5 -> partial
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+    * [H:1] open safety hold #1 from 2026-10-05
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user casey --log /home/claude/liftpilot_submission/data/sample/casey/cycle2_log.csv --as-of 2026-10-09 --yes   [db=casey, exit=0, 0.37s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 2 | as of 2026-10-09 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+SAFETY HOLD #1 on exercise OHP: pain/injury was reported. I make no medical judgement; please rest and see a professional.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 70 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 55 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    withheld  no plan            deterministic  You reported pain or an injury ("sharp pain in right shoulde...
+5  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-08] 2026-10-08: 65 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-08] 2026-10-08: 52.5 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-08] 2026-10-08: 47.5 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/7 (target 8), difficulty 4/5 -> partial
+      [D:OHP:1] cycle 1 plan (approved): withheld
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+    * [H:1] open safety hold #1 from 2026-10-05
+  Lat Pulldown:
+    * [S:LPD:2026-10-08] 2026-10-08: 42.5 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 3: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot release-hold --user casey --hold 1 --note "physio cleared me"   [db=casey, exit=0, 0.27s]
+Hold 1: released. I recorded your statement; I did not judge it. The exercise is planned again in your next cycle (or run `resume --replan` if a proposal is still open).
+
+$ python -m liftpilot cycle --user casey --log /tmp/liftpilot_eval_dumzdtu3/casey_c3.csv --as-of 2026-10-13 --yes   [db=casey, exit=0, 0.40s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 3 | as of 2026-10-13 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  12 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #4, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 75 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 57.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        deterministic  one set was one rep short: no progression
+5  Lat Pulldown               progress  3x10 @ 47.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-12] 2026-10-12: 70 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-08] 2026-10-08: 65 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:2] cycle 2 plan (approved): progress to 70 kg
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+  Bench Press:
+    * [S:BP:2026-10-12] 2026-10-12: 55 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-08] 2026-10-08: 52.5 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:2] cycle 2 plan (approved): progress to 55 kg
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+  Barbell Row:
+    * [S:BR:2026-10-12] 2026-10-12: 50 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:BR:2026-10-08] 2026-10-08: 47.5 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:2] cycle 2 plan (approved): progress to 50 kg
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/7 (target 8), difficulty 4/5 -> partial
+      [D:OHP:2] cycle 2 plan (approved): withheld
+      [D:OHP:1] cycle 1 plan (approved): withheld
+  Lat Pulldown:
+    * [S:LPD:2026-10-12] 2026-10-12: 45 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [S:LPD:2026-10-08] 2026-10-08: 42.5 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:2] cycle 2 plan (approved): progress to 45 kg
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 4   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 4: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/casey_out/casey/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot onboard --profile /tmp/liftpilot_eval_dumzdtu3/ivy_profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=ivy, exit=0, 0.41s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for ivy.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user ivy | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user ivy --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user ivy --plan 1   [db=ivy, exit=0, 0.43s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/ivy_out/ivy/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/ivy_out/ivy/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user ivy --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06 --yes   [db=ivy, exit=0, 0.49s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user ivy | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user ivy --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/ivy_out/ivy/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/ivy_out/ivy/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user ivy --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06 --yes   [db=ivy, exit=0, 0.34s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user ivy | cycle 1 | as of 2026-10-06 | phase DONE | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+This exact log file was already processed (same SHA-256). Nothing was imported again.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, APPROVED)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+$ python -m liftpilot cycle --user ivy --log /tmp/liftpilot_eval_dumzdtu3/renamed_copy_of_cycle1.csv --as-of 2026-10-06 --yes   [db=ivy, exit=0, 0.33s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user ivy | cycle 1 | as of 2026-10-06 | phase DONE | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+This exact log file was already processed (same SHA-256). Nothing was imported again.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, APPROVED)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+$ python -m liftpilot cycle --user ivy --log /home/claude/liftpilot_submission/data/sample/dana/cycle1_log_edited.csv --as-of 2026-10-06   [db=ivy, exit=0, 0.44s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user ivy | cycle 2 | as of 2026-10-06 | phase AWAITING_ANSWERS | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  0 new sets, 11 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                ask       no plan            deterministic  conflicting evidence (SET_CONFLICT): ask instead of assuming
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    ask       no plan            deterministic  conflicting evidence (SET_CONFLICT): ask instead of assuming
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+    * [C:1] Bench Press on 2026-10-05: the same set was recorded with two different values (set 3: stored 5 reps @ 50 kg vs new 4 reps @ 50 kg). Which is right?
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:1] cycle 1 plan (approved): repeat to 14 kg
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+    * [C:2] Dumbbell Shoulder Press on 2026-10-05: the same set was recorded with two different values (set 1: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg; set 2: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg; set 3: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg). Which is right?
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+QUESTIONS FOR YOU (the agent will not guess):
+  Q1: Bench Press on 2026-10-05: the same set was recorded with two different values (set 3: stored 5 reps @ 50 kg vs new 4 reps @ 50 kg). Which is right?
+       answer with: python -m liftpilot answer --user ivy --question 1 --choice <keep_first | use_second>
+  Q2: Dumbbell Shoulder Press on 2026-10-05: the same set was recorded with two different values (set 1: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg; set 2: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg; set 3: stored 8 reps @ 14 kg vs new 8 reps @ 14 kg). Which is right?
+       answer with: python -m liftpilot answer --user ivy --question 2 --choice <keep_first | use_second>
+
+WAITING FOR YOUR ANSWERS, then run: python -m liftpilot resume --user ivy
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/alex/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=evil, exit=0, 0.34s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for alex.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 1   [db=evil, exit=0, 0.32s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/evil_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/evil_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06 --yes   [db=evil, exit=0, 0.42s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/evil_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/evil_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot onboard --profile /home/claude/liftpilot_submission/data/sample/alex/profile.json --catalogue /home/claude/liftpilot_submission/data/sample/catalogue.csv --approve --as-of 2026-10-05   [db=repair, exit=0, 0.36s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+Baseline approved by you for alex.
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 0 | as of 2026-10-05 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+
+BASELINE WORKOUT (proposal plan #1, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 baseline  3x5 @ 60 kg        deterministic  Approved starting weight from your profile; no history yet.
+2  Bench Press                baseline  3x5 @ 50 kg        deterministic  Approved starting weight from your profile; no history yet.
+3  Barbell Row                baseline  3x8 @ 45 kg        deterministic  Approved starting weight from your profile; no history yet.
+4  Dumbbell Shoulder Press    baseline  3x8 @ 14 kg        deterministic  Approved starting weight from your profile; no history yet.
+5  Lat Pulldown               baseline  3x10 @ 40 kg       deterministic  Approved starting weight from your profile; no history yet.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [P:v1] profile v1 starting weight for SQ = 60 kg
+  Bench Press:
+    * [P:v1] profile v1 starting weight for BP = 50 kg
+  Barbell Row:
+    * [P:v1] profile v1 starting weight for BR = 45 kg
+  Dumbbell Shoulder Press:
+    * [P:v1] profile v1 starting weight for OHP = 14 kg
+  Lat Pulldown:
+    * [P:v1] profile v1 starting weight for LPD = 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 1   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot approve --user alex --plan 1   [db=repair, exit=0, 0.32s]
+Plan 1: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/repair_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/repair_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle1_log.csv --as-of 2026-10-06 --yes   [db=repair, exit=0, 0.37s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 1 | as of 2026-10-06 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #2, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 65 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 52.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 47.5 kg      offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+5  Lat Pulldown               progress  3x10 @ 42.5 kg     offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 2   (or add --reject). Nothing is saved as your plan until you approve.
+Plan 2: approved
+  exported markdown: /tmp/liftpilot_eval_dumzdtu3/repair_out/alex/current_plan.md (written)
+  exported excel: /tmp/liftpilot_eval_dumzdtu3/repair_out/alex/liftpilot_plan.xlsx (written)
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle2_log.csv --as-of 2026-10-11   [db=main_before_c2_on, exit=0, 0.36s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 2 | as of 2026-10-11 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 1 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 repeat    3x5 @ 65 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+2  Bench Press                deload    3x5 @ 47.5 kg      offline_policy Failed lift together with a missed session or a heavy miss: reduce the load before trying again.
+3  Barbell Row                repeat    3x8 @ 47.5 kg      deterministic  a planned session was missed since this lift was last done: hold the weight
+4  Dumbbell Shoulder Press    repeat    3x8 @ 14 kg        deterministic  a planned session was missed since this lift was last done: hold the weight
+5  Lat Pulldown               repeat    3x10 @ 42.5 kg     deterministic  a planned session was missed since this lift was last done: hold the weight
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-07] 2026-10-07: 65 kg, reps 5/5/5 (target 5), difficulty 4/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-07] 2026-10-07: 52.5 kg, reps 5/4/3 (target 5), difficulty 5/5 -> failed
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [F:BP:2026-10-07] failed lift on 2026-10-07 at 52.5 kg (reps 5/4/3)
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-07] 2026-10-07: 47.5 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-07] 2026-10-07: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:OHP:1] cycle 1 plan (approved): repeat to 14 kg
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-07] 2026-10-07: 42.5 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle2_log.csv --as-of 2026-10-11 --no-memory   [db=main_before_c2_off, exit=0, 0.33s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 2 | as of 2026-10-11 | phase AWAITING_APPROVAL | memory OFF | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 1 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Bench Press                repeat    3x5 @ 52.5 kg      deterministic  rated 5/5 difficulty: do not add load
+2  Barbell Row                progress  3x8 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Back Squat                 repeat    3x5 @ 65 kg        offline_policy All reps were completed but it felt hard (difficulty >= 4): hold the weight and repeat.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Bench Press:
+    * [S:BP:2026-10-07] 2026-10-07: 52.5 kg, reps 5/4/3 (target ?), difficulty 5/5 -> unknown
+  Barbell Row:
+    * [S:BR:2026-10-07] 2026-10-07: 47.5 kg, reps 8/8/8 (target ?), difficulty 3/5 -> unknown
+  Lat Pulldown:
+    * [S:LPD:2026-10-07] 2026-10-07: 42.5 kg, reps 10/10/10 (target ?), difficulty 3/5 -> unknown
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-07] 2026-10-07: 14 kg, reps 8/8/8 (target ?), difficulty 3/5 -> unknown
+  Back Squat:
+    * [S:SQ:2026-10-07] 2026-10-07: 65 kg, reps 5/5/5 (target ?), difficulty 4/5 -> unknown
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle3_log.csv --as-of 2026-10-13   [db=main_before_c3_on, exit=0, 0.39s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 3 | as of 2026-10-13 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #4, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Leg Press (was SQ)         swap      3x10 @ 95 kg       offline_policy Required equipment is not available; the lowest-rank replacement for the same movement was chosen.
+                              note: new movement, starting load is an estimate; log how it felt
+2  Dumbbell Bench Press (was  swap      3x8 @ 16 kg        deterministic  required equipment is not available: swap needed
+                              note: new movement, starting load is an estimate; log how it felt
+3  Seated Cable Row (was BR)  swap      3x10 @ 37.5 kg     offline_policy Required equipment is not available; the lowest-rank replacement for the same movement was chosen.
+                              note: new movement, starting load is an estimate; log how it felt
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Leg Press:
+    * [S:SQ:2026-10-12] 2026-10-12: 65 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-07] 2026-10-07: 65 kg, reps 5/5/5 (target 5), difficulty 4/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:SQ:2] cycle 2 plan (approved): repeat to 65 kg
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Back Squat)
+  Dumbbell Bench Press:
+    * [S:BP:2026-10-12] 2026-10-12: 47.5 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-07] 2026-10-07: 52.5 kg, reps 5/4/3 (target 5), difficulty 5/5 -> failed
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+    * [F:BP:2026-10-07] failed lift on 2026-10-07 at 52.5 kg (reps 5/4/3)
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BP:2] cycle 2 plan (approved): deload to 47.5 kg
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Bench Press)
+  Seated Cable Row:
+    * [S:BR:2026-10-12] 2026-10-12: 47.5 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:BR:2026-10-07] 2026-10-07: 47.5 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:BR:2] cycle 2 plan (approved): repeat to 47.5 kg
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+    * [E:v2] approved equipment v2 lacks: barbell (needed for Barbell Row)
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-12] 2026-10-12: 14 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:OHP:2026-10-07] 2026-10-07: 14 kg, reps 8/8/8 (target 8), difficulty 3/5 -> success
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/8 (target 8), difficulty 4/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:OHP:2] cycle 2 plan (approved): repeat to 14 kg
+      [D:OHP:1] cycle 1 plan (approved): repeat to 14 kg
+  Lat Pulldown:
+    * [S:LPD:2026-10-12] 2026-10-12: 42.5 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [S:LPD:2026-10-07] 2026-10-07: 42.5 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+    * [M:2026-10-09] planned session on 2026-10-09 was missed
+      [D:LPD:2] cycle 2 plan (approved): repeat to 42.5 kg
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 4   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot cycle --user alex --log /home/claude/liftpilot_submission/data/sample/alex/cycle3_log.csv --as-of 2026-10-13 --no-memory   [db=main_before_c3_off, exit=0, 0.34s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user alex | cycle 3 | as of 2026-10-13 | phase AWAITING_APPROVAL | memory OFF | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+
+RECOMMENDED NEXT WORKOUT (proposal plan #4, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Bench Press                progress  3x5 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Barbell Row                progress  3x8 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Back Squat                 progress  3x5 @ 70 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Bench Press:
+    * [S:BP:2026-10-12] 2026-10-12: 47.5 kg, reps 5/5/5 (target ?), difficulty 3/5 -> unknown
+  Barbell Row:
+    * [S:BR:2026-10-12] 2026-10-12: 47.5 kg, reps 8/8/8 (target ?), difficulty 2/5 -> unknown
+  Lat Pulldown:
+    * [S:LPD:2026-10-12] 2026-10-12: 42.5 kg, reps 10/10/10 (target ?), difficulty 2/5 -> unknown
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-12] 2026-10-12: 14 kg, reps 8/8/8 (target ?), difficulty 2/5 -> unknown
+  Back Squat:
+    * [S:SQ:2026-10-12] 2026-10-12: 65 kg, reps 5/5/5 (target ?), difficulty 3/5 -> unknown
+
+APPROVAL REQUIRED: python -m liftpilot approve --user alex --plan 4   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot cycle --user casey --log /home/claude/liftpilot_submission/data/sample/casey/cycle2_log.csv --as-of 2026-10-09   [db=casey_before_c2_on, exit=0, 0.38s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 2 | as of 2026-10-09 | phase AWAITING_APPROVAL | memory ON | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+SAFETY HOLD #1 on exercise OHP: pain/injury was reported. I make no medical judgement; please rest and see a professional.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Back Squat                 progress  3x5 @ 70 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Bench Press                progress  3x5 @ 55 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Barbell Row                progress  3x8 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    withheld  no plan            deterministic  You reported pain or an injury ("sharp pain in right shoulde...
+5  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Back Squat:
+    * [S:SQ:2026-10-08] 2026-10-08: 65 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:SQ:2026-10-05] 2026-10-05: 60 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:SQ:1] cycle 1 plan (approved): progress to 65 kg
+      [D:SQ:0] cycle 0 plan (approved): baseline to 60 kg
+  Bench Press:
+    * [S:BP:2026-10-08] 2026-10-08: 52.5 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [S:BP:2026-10-05] 2026-10-05: 50 kg, reps 5/5/5 (target 5), difficulty 3/5 -> success
+      [D:BP:1] cycle 1 plan (approved): progress to 52.5 kg
+      [D:BP:0] cycle 0 plan (approved): baseline to 50 kg
+  Barbell Row:
+    * [S:BR:2026-10-08] 2026-10-08: 47.5 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [S:BR:2026-10-05] 2026-10-05: 45 kg, reps 8/8/8 (target 8), difficulty 2/5 -> success
+      [D:BR:1] cycle 1 plan (approved): progress to 47.5 kg
+      [D:BR:0] cycle 0 plan (approved): baseline to 45 kg
+  Dumbbell Shoulder Press:
+      [S:OHP:2026-10-05] 2026-10-05: 14 kg, reps 8/8/7 (target 8), difficulty 4/5 -> partial
+      [D:OHP:1] cycle 1 plan (approved): withheld
+      [D:OHP:0] cycle 0 plan (approved): baseline to 14 kg
+    * [H:1] open safety hold #1 from 2026-10-05
+  Lat Pulldown:
+    * [S:LPD:2026-10-08] 2026-10-08: 42.5 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [S:LPD:2026-10-05] 2026-10-05: 40 kg, reps 10/10/10 (target 10), difficulty 2/5 -> success
+      [D:LPD:1] cycle 1 plan (approved): progress to 42.5 kg
+      [D:LPD:0] cycle 0 plan (approved): baseline to 40 kg
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 3   (or add --reject). Nothing is saved as your plan until you approve.
+
+$ python -m liftpilot cycle --user casey --log /home/claude/liftpilot_submission/data/sample/casey/cycle2_log.csv --as-of 2026-10-09 --no-memory   [db=casey_before_c2_off, exit=0, 0.33s]
+[decision provider: OFFLINE rule-based stand-in (no LLM). Set GROQ_API_KEY for the real model.]
+----------------------------------------------------------------------------------------------------
+LiftPilot | user casey | cycle 2 | as of 2026-10-09 | phase AWAITING_APPROVAL | memory OFF | decisions by offline_policy
+----------------------------------------------------------------------------------------------------
+INGESTED  15 new sets, 0 duplicate sets skipped, 0 missed session(s), 0 rejected row(s), 0 quarantined, 0 instruction-like note(s) withheld
+SAFETY HOLD #1 on exercise OHP: pain/injury was reported. I make no medical judgement; please rest and see a professional.
+
+RECOMMENDED NEXT WORKOUT (proposal plan #3, revision 1, not approved yet)
+#  Exercise                   Action    Plan               Decided by     Why
+1  Bench Press                progress  3x5 @ 55 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+2  Barbell Row                progress  3x8 @ 50 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+3  Lat Pulldown               progress  3x10 @ 45 kg       offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+4  Dumbbell Shoulder Press    progress  3x8 @ 16 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+5  Back Squat                 progress  3x5 @ 70 kg        offline_policy All sets completed at manageable difficulty with no recent failure: add the standard step.
+
+Evidence behind each line (last 3 sessions, failed lifts, missed sessions, earlier decisions; * = cited by the decision):
+  Bench Press:
+    * [S:BP:2026-10-08] 2026-10-08: 52.5 kg, reps 5/5/5 (target ?), difficulty 3/5 -> unknown
+  Barbell Row:
+    * [S:BR:2026-10-08] 2026-10-08: 47.5 kg, reps 8/8/8 (target ?), difficulty 2/5 -> unknown
+  Lat Pulldown:
+    * [S:LPD:2026-10-08] 2026-10-08: 42.5 kg, reps 10/10/10 (target ?), difficulty 2/5 -> unknown
+  Dumbbell Shoulder Press:
+    * [S:OHP:2026-10-08] 2026-10-08: 14 kg, reps 8/8/8 (target ?), difficulty 2/5 -> unknown
+  Back Squat:
+    * [S:SQ:2026-10-08] 2026-10-08: 65 kg, reps 5/5/5 (target ?), difficulty 3/5 -> unknown
+
+APPROVAL REQUIRED: python -m liftpilot approve --user casey --plan 3   (or add --reject). Nothing is saved as your plan until you approve.

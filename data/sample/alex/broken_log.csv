@@ -1,0 +1,5 @@
+date,session,exercise_id,set_no,reps,weight_kg,difficulty,status,note
+2026-10-20,A,SQ,1,five,60,3,done,
+not-a-date,A,SQ,2,5,60,3,done,
+2026-10-20,A,ZZZ,1,5,60,3,done,
+2026-10-20,A,SQ,1,5,60,9,done,

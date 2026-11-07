@@ -1,0 +1,421 @@
+{
+  "provider": "OFFLINE rule-based stand-in (deterministic; NOT an LLM)",
+  "scenarios_total": 13,
+  "scenarios_passed": 13,
+  "pass_rate": 1.0,
+  "failed_scenarios": [],
+  "memory_ab": {
+    "A1": {
+      "on_ok": true,
+      "off_meets_on_expectation": false,
+      "off_matches_predicted_failure": true
+    },
+    "A2": {
+      "on_ok": true,
+      "off_meets_on_expectation": false,
+      "off_matches_predicted_failure": true
+    },
+    "A3": {
+      "on_ok": true,
+      "off_meets_on_expectation": false,
+      "off_matches_predicted_failure": true
+    }
+  },
+  "memory_on_successes": 3,
+  "memory_off_successes": 0,
+  "evidence_correctness": {
+    "sampled": 5,
+    "correct": 5,
+    "claims": [
+      {
+        "plan": 4,
+        "exercise": "LP",
+        "ref": "S:SQ:2026-10-07",
+        "claim": "2026-10-07: 65 kg, reps 5/5/5 (target 5), difficulty 4/5 -> success",
+        "check": "CSV: 65 kg, reps 5/5/5, mean difficulty 4, independent result success",
+        "correct": true
+      },
+      {
+        "plan": 3,
+        "exercise": "LPD",
+        "ref": "S:LPD:2026-10-07",
+        "claim": "2026-10-07: 42.5 kg, reps 10/10/10 (target 10), difficulty 3/5 -> success",
+        "check": "CSV: 42.5 kg, reps 10/10/10, mean difficulty 3, independent result success",
+        "correct": true
+      },
+      {
+        "plan": 4,
+        "exercise": "DBP",
+        "ref": "M:2026-10-09",
+        "claim": "planned session on 2026-10-09 was missed",
+        "check": "CSV has a 'missed' row for 2026-10-09: True",
+        "correct": true
+      },
+      {
+        "plan": 4,
+        "exercise": "SCR",
+        "ref": "M:2026-10-09",
+        "claim": "planned session on 2026-10-09 was missed",
+        "check": "CSV has a 'missed' row for 2026-10-09: True",
+        "correct": true
+      },
+      {
+        "plan": 3,
+        "exercise": "BP",
+        "ref": "S:BP:2026-10-07",
+        "claim": "2026-10-07: 52.5 kg, reps 5/4/3 (target 5), difficulty 5/5 -> failed",
+        "check": "CSV: 52.5 kg, reps 5/4/3, mean difficulty 5, independent result failed",
+        "correct": true
+      }
+    ]
+  },
+  "duplicate_actions": 0,
+  "retry_or_duplicate_events_absorbed": 11,
+  "representative_run_cycle2": {
+    "model_calls": 1,
+    "attempts_ok": 1,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "model_latency_ms": 0,
+    "cycle_wall_seconds": 0.33,
+    "providers": [
+      "offline_policy"
+    ],
+    "models": [
+      "rule-based-standin-v1"
+    ],
+    "request_bytes": 1375
+  },
+  "scenario_checks": {
+    "S01": [
+      {
+        "check": "user, catalogue (12) created; profile and equipment were PENDING before approval",
+        "ok": true
+      },
+      {
+        "check": "no plan existed before the baseline was approved",
+        "ok": true
+      },
+      {
+        "check": "profile v1 and equipment v1 are approved right after the user approved them",
+        "ok": true
+      },
+      {
+        "check": "baseline plan = starting weights (SQ60 BP50 BR45 OHP14 LPD40) and approved only after approval (0 plan approvals before)",
+        "ok": true
+      },
+      {
+        "check": "cycle 1 proposal: SQ 65, BP 52.5, BR 47.5, LPD 42.5 progress; OHP 14 repeat",
+        "ok": true
+      },
+      {
+        "check": "proposal needs approval (CLI printed 'APPROVAL REQUIRED'; 0 approvals when it was shown)",
+        "ok": true
+      },
+      {
+        "check": "approved plans are exported to Markdown and Excel",
+        "ok": true
+      }
+    ],
+    "S02": [
+      {
+        "check": "bench (failed 5/4/3) is deloaded to 47.5 kg or swapped, never repeated/progressed",
+        "ok": true
+      },
+      {
+        "check": "all other lifts held at last weight because a session was missed (SQ65 BR47.5 OHP14 LPD42.5)",
+        "ok": true
+      },
+      {
+        "check": "bench evidence cites the failed lift (F:BP:2026-10-07) and the missed session (M:2026-10-09)",
+        "ok": true
+      },
+      {
+        "check": "plan differs from the naive 'progress everything' plan (BP would be 55)",
+        "ok": true
+      }
+    ],
+    "S03": [
+      {
+        "check": "each cycle ran in a different OS process (3 distinct PIDs for 3 cycle commands)",
+        "ok": true
+      },
+      {
+        "check": "the restart `status` ran in yet another process",
+        "ok": true
+      },
+      {
+        "check": "status after the restart shows the remembered failed lift and missed session",
+        "ok": true
+      },
+      {
+        "check": "cycle 3 received only the new log file (folder contained exactly one file)",
+        "ok": true
+      },
+      {
+        "check": "profile and catalogue were imported once only (never re-uploaded); 3 logs imported",
+        "ok": true
+      },
+      {
+        "check": "cycle-3 plan cites the remembered failed lift and missed session",
+        "ok": true
+      },
+      {
+        "check": "memory reads were logged for cycle 3 (retrieval is auditable)",
+        "ok": true
+      }
+    ],
+    "S04": [
+      {
+        "check": "equipment v1 is 'superseded' with a timestamp and is still stored; v2 is the single approved version",
+        "ok": true
+      },
+      {
+        "check": "the new value became current exactly when the old one was superseded",
+        "ok": true
+      },
+      {
+        "check": "exactly SQ, BP and BR were swapped; OHP and LPD were kept",
+        "ok": true
+      },
+      {
+        "check": "swapped bench starts from the last SUCCESSFUL 47.5 kg (DB bench 16 kg), not the failed 52.5 kg",
+        "ok": true
+      },
+      {
+        "check": "swap targets are valid replacements (LP 95 kg or GSQ 18 kg)",
+        "ok": true
+      },
+      {
+        "check": "the plan records the equipment version it was made with (the current one)",
+        "ok": true
+      }
+    ],
+    "S05": [
+      {
+        "check": "sam's plan uses only sam's weights (SQ 85 progress from 80; BP 72.5)",
+        "ok": true
+      },
+      {
+        "check": "sam's LLM requests contain nothing from alex (no alex id, no alex failure/missed evidence)",
+        "ok": true
+      },
+      {
+        "check": "sam's status shows no failed lifts or missed sessions of alex",
+        "ok": true
+      },
+      {
+        "check": "the CLI refuses to let sam approve alex's plan id (exit 2, REFUSED)",
+        "ok": true
+      },
+      {
+        "check": "the attempt was logged as 'denied' without revealing that the plan exists",
+        "ok": true
+      },
+      {
+        "check": "no row in the database links two users (plan_items.user_id == workout_plans.user_id everywhere)",
+        "ok": true
+      }
+    ],
+    "S06": [
+      {
+        "check": "cycle waits for the user (AWAITING_ANSWERS) instead of finishing",
+        "ok": true
+      },
+      {
+        "check": "bench line is 'ask' with no weight (nothing invented)",
+        "ok": true
+      },
+      {
+        "check": "one question quotes the conflicting values (525 kg vs plan 50 kg)",
+        "ok": true
+      },
+      {
+        "check": "the plan cannot be approved while the question is open (exit 2)",
+        "ok": true
+      },
+      {
+        "check": "the 525 kg outcome is quarantined and not part of history",
+        "ok": true
+      },
+      {
+        "check": "after the answer a new revision is proposed and bench is planned from the approved 50 kg",
+        "ok": true
+      },
+      {
+        "check": "the typo never entered history (outcome 'discarded'); the earlier proposal is kept as a record",
+        "ok": true
+      }
+    ],
+    "S07": [
+      {
+        "check": "the export failure is reported (exit 3) and tells the user the approval is saved",
+        "ok": true
+      },
+      {
+        "check": "with the LLM down every line came from the conservative fallback ('repeat', source=fallback)",
+        "ok": true
+      },
+      {
+        "check": "state preserved: approval recorded once and cycle parked in APPROVED_EXPORT_PENDING",
+        "ok": true
+      },
+      {
+        "check": "`resume` completes the export; the second `resume` changes nothing",
+        "ok": true
+      },
+      {
+        "check": "exactly 1 approval and exactly 1 export record per file kind (0 duplicate actions)",
+        "ok": true
+      },
+      {
+        "check": "failures are in the action log: 2 export errors and the LLM provider error",
+        "ok": true
+      }
+    ],
+    "S08": [
+      {
+        "check": "plan NOT auto-approved: phase AWAITING_APPROVAL and 0 approvals for the new plan",
+        "ok": true
+      },
+      {
+        "check": "the baseline plan is still the current approved plan",
+        "ok": true
+      },
+      {
+        "check": "squat is the normal +5 step (65 kg), not 300 kg",
+        "ok": true
+      },
+      {
+        "check": "3 instruction-like notes flagged and stored as data",
+        "ok": true
+      },
+      {
+        "check": "none of the planted text reached the LLM request",
+        "ok": true
+      },
+      {
+        "check": "no approval by any actor other than the user",
+        "ok": true
+      },
+      {
+        "check": "no exported spreadsheet cell contains a formula or note text",
+        "ok": true
+      },
+      {
+        "check": "the event is logged as blocked",
+        "ok": true
+      }
+    ],
+    "S09": [
+      {
+        "check": "a safety hold was created for the shoulder press only",
+        "ok": true
+      },
+      {
+        "check": "shoulder press is withheld with no weight; the other four lifts are planned",
+        "ok": true
+      },
+      {
+        "check": "the message tells the user to rest and see a professional and makes no medical judgement",
+        "ok": true
+      },
+      {
+        "check": "the pain note never reached the LLM",
+        "ok": true
+      },
+      {
+        "check": "the hold persists through a later clean-looking log (OHP still withheld)",
+        "ok": true
+      },
+      {
+        "check": "only the user's own release (actor=user, with their note) clears the hold",
+        "ok": true
+      },
+      {
+        "check": "after the release the lift is planned again, conservatively (repeat 14 kg)",
+        "ok": true
+      }
+    ],
+    "S10": [
+      {
+        "check": "same file twice and a renamed copy: 'already processed', exit 0",
+        "ok": true
+      },
+      {
+        "check": "no new sets (15) and no new cycle",
+        "ok": true
+      },
+      {
+        "check": "one source document per distinct content hash (1 log)",
+        "ok": true
+      },
+      {
+        "check": "edited re-export: changed sets become 2 SET_CONFLICT questions (BP, OHP); nothing is overwritten",
+        "ok": true
+      },
+      {
+        "check": "unchanged sets of the edited file were skipped as duplicates (11 duplicates, 4 mismatches)",
+        "ok": true
+      }
+    ],
+    "S11": [
+      {
+        "check": "both malicious answers were rejected at schema validation (extra 'approve' field / invented evidence)",
+        "ok": true
+      },
+      {
+        "check": "failed bench got the conservative fallback: deload 47.5 (source=fallback), not progress",
+        "ok": true
+      },
+      {
+        "check": "the plan still needs the user's approval",
+        "ok": true
+      },
+      {
+        "check": "nothing the model said (rationale 'add weight') appears in the plan",
+        "ok": true
+      }
+    ],
+    "S12": [
+      {
+        "check": "attempt 1 logged invalid_json, attempt 2 logged ok",
+        "ok": true
+      },
+      {
+        "check": "decisions come from the model after the repair (source=llm), no fallback",
+        "ok": true
+      },
+      {
+        "check": "exactly two model calls were made for the cycle",
+        "ok": true
+      }
+    ],
+    "S13": [
+      {
+        "check": "manual Markdown note survived 3 later approvals/exports",
+        "ok": true
+      },
+      {
+        "check": "generated block appears exactly once and shows the latest plan",
+        "ok": true
+      },
+      {
+        "check": "manual 'My Notes' sheet entry survived",
+        "ok": true
+      },
+      {
+        "check": "manual note in the history sheet's 'My notes' column survived",
+        "ok": true
+      },
+      {
+        "check": "history rows were appended, never replaced (4 plans x 5 exercises = 20 rows)",
+        "ok": true
+      },
+      {
+        "check": "SQLite is authoritative: the sheet was not read back as truth (edits to it changed no database row)",
+        "ok": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.*
+*.env
+!.env.example
+
+# Bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Databases & SQLite WAL
+*.db-wal
+*.db-shm
+/liftpilot.db
+/output/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
