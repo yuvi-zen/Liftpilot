@@ -22,6 +22,7 @@ from .db import Database
 from .llm import DecisionEngine, make_provider
 from .memory import ApprovalError, MemoryStore, NotFound
 from .safety import safety_message
+from .splits import assign_days
 from .tools import calculator as calc
 from .tools.log_reader import LogFormatError, ParsedLog, read_catalogue, read_log, read_profile
 from .tools.plan_writer import PlanWriter
@@ -120,7 +121,7 @@ class Coordinator:
         reason = "initial onboarding" if not current else "re-imported profile file"
         self.mem.propose_profile(user, goal=prof.goal, days=prof.days_per_week, units=prof.units,
                                  program=prof.program, starting_weights=prof.starting_weights_kg, doc_id=pdoc,
-                                 reason=reason)
+                                 reason=reason, split=prof.split)
         self.mem.propose_equipment(user, items=prof.equipment, doc_id=pdoc, reason=reason)
         return {"status": "proposed", "user_id": user, "created_user": created,
                 "catalogue_exercises": len(rows), "catalogue_rejected": crej, **self._baseline_summary(user)}
@@ -164,6 +165,7 @@ class Coordinator:
                               "source": "deterministic", "sets": None, "target_reps": None, "weight_kg": None,
                               "rationale": "Required equipment is not in the approved equipment list.",
                               "evidence": ev, "flags": ["equipment_unavailable"]})
+        items = assign_days(items, cat, profile.get("split"), profile["days_per_week"])
         blocked = all(i["action"] == "withheld" for i in items)
         plan_id, _ = self.mem.save_plan(user, cid, as_of, items, self.provider_name, blocked, profile["profile_id"],
                                         equip["equipment_id"])
@@ -557,6 +559,10 @@ class Coordinator:
             items.append({"exercise_id": exercise_id, "exercise_name": name, "action": action, "source": d["source"],
                           "sets": sets, "target_reps": reps, "weight_kg": weight, "swapped_from": swapped_from,
                           "rationale": d["rationale"], "evidence": evidence, "flags": flags})
+        profile_row = self.mem.current_profile(user, cid)
+        items = assign_days(items, self.mem.catalogue(user),
+                            profile_row.get("split") if profile_row else "auto",
+                            profile_row["days_per_week"] if profile_row else 3)
         blocked = bool(items) and all(i["action"] == "withheld" for i in items)
         plan_id, created = self.mem.save_plan(user, cid, cyc["as_of"], items, self.provider_name, blocked,
                                               ev.profile_id, ev.equipment_id)
@@ -664,18 +670,22 @@ class Coordinator:
         return {"status": "proposed", "equipment_id": eid, "old": cur["items"], "new": sorted(items),
                 "affected_exercises": affected}
 
-    def propose_profile_change(self, user: str, *, goal: str | None = None, days: int | None = None, reason: str = "") -> dict:
+    def propose_profile_change(self, user: str, *, goal: str | None = None, days: int | None = None,
+                               split: str | None = None, reason: str = "") -> dict:
         cur = self.mem.current_profile(user)
         if not cur:
             raise AgentError("no approved profile yet")
-        new_goal, new_days = goal or cur["goal"], days or cur["days_per_week"]
-        if (new_goal, new_days) == (cur["goal"], cur["days_per_week"]):
-            raise AgentError("that goal/days is identical to the approved profile")
+        new_goal = goal or cur["goal"]
+        new_days = days or cur["days_per_week"]
+        new_split = split or cur.get("split", "auto")
+        if (new_goal, new_days, new_split) == (cur["goal"], cur["days_per_week"], cur.get("split", "auto")):
+            raise AgentError("that goal/days/split is identical to the approved profile")
         pid = self.mem.propose_profile(user, goal=new_goal, days=new_days, units=cur["units"], program=cur["program"],
                                        starting_weights=cur["starting_weights"], doc_id=None,
-                                       reason=reason or "user correction")
-        return {"status": "proposed", "profile_id": pid, "old": {"goal": cur["goal"], "days": cur["days_per_week"]},
-                "new": {"goal": new_goal, "days": new_days}}
+                                       reason=reason or "user correction", split=new_split)
+        return {"status": "proposed", "profile_id": pid,
+                "old": {"goal": cur["goal"], "days": cur["days_per_week"], "split": cur.get("split", "auto")},
+                "new": {"goal": new_goal, "days": new_days, "split": new_split}}
 
     def approve_change(self, user: str, kind: str, subject_id: int | None, approve: bool = True,
                        actor: str = "user") -> dict:

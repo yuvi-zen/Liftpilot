@@ -27,6 +27,13 @@ class Database:
 
     def init_schema(self) -> None:
         self.conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+        self._ensure_column("profile_versions", "split", "TEXT NOT NULL DEFAULT 'auto'")
+        self._ensure_column("plan_items", "day_label", "TEXT NOT NULL DEFAULT ''")
+
+    def _ensure_column(self, table: str, column: str, ddl: str) -> None:
+        cols = {r["name"] for r in self.all(f"PRAGMA table_info({table})")}
+        if column not in cols:
+            self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
 
     @property
     def in_tx(self) -> bool:

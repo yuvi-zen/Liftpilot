@@ -70,12 +70,13 @@ class PlanWriter:
                  f"- Approved by the user at {plan['decided_at']} (decision recorded separately from the recommendation)",
                  f"- Source of truth: SQLite memory store; this file is a review view and is regenerated on approval",
                  "",
-                 "| # | Exercise | Action | Plan | Why | Evidence |",
-                 "|---|----------|--------|------|-----|----------|"]
+                 "| # | Day | Exercise | Action | Plan | Why | Evidence |",
+                 "|---|-----|----------|--------|------|-----|----------|"]
         for it in plan["items"]:
             ev = "; ".join(e["ref"] for e in it["evidence"]) or "-"
             why = it["rationale"].replace("|", "/")
-            lines.append(f"| {it['position']} | {it['exercise_name']} | {it['action']} | {_fmt_plan(it)} | {why} | {ev} |")
+            day = (it.get("day_label") or "-").replace("|", "/")
+            lines.append(f"| {it['position']} | {day} | {it['exercise_name']} | {it['action']} | {_fmt_plan(it)} | {why} | {ev} |")
         lines += ["", "Evidence texts:"]
         for it in plan["items"]:
             for e in it["evidence"]:
@@ -126,9 +127,10 @@ class PlanWriter:
         cur.append(["LiftPilot plan", f"#{plan['plan_id']}", f"cycle {cycle['cycle_no']}", f"as of {plan['as_of']}",
                     f"approved {plan['decided_at']}"])
         cur.append([])
-        cur.append(["#", "Exercise", "Action", "Sets", "Reps", "Weight (kg)", "Why", "Evidence"])
+        cur.append(["#", "Day", "Exercise", "Action", "Sets", "Reps", "Weight (kg)", "Why", "Evidence"])
         for it in plan["items"]:
-            cur.append([it["position"], safe_cell(it["exercise_name"]), it["action"], it["sets"], it["target_reps"],
+            cur.append([it["position"], safe_cell(it.get("day_label") or ""), safe_cell(it["exercise_name"]),
+                        it["action"], it["sets"], it["target_reps"],
                         it["weight_kg"], safe_cell(it["rationale"]),
                         safe_cell("; ".join(e["ref"] for e in it["evidence"]))])
         # Plan History: upsert by (plan_id, exercise_id); never touch the 'My notes' column

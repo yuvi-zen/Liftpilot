@@ -219,9 +219,10 @@ class ProfileInput(BaseModel):
     display_name: str = Field(min_length=1, max_length=60)
     goal: str = Field(min_length=2, max_length=40)
     days_per_week: int = Field(ge=1, le=7)
+    split: str = Field(default="auto", min_length=2, max_length=32)
     units: str = "kg"
     equipment: list[str] = Field(min_length=1, max_length=30)
-    program: list[str] = Field(min_length=1, max_length=12)
+    program: list[str] = Field(min_length=1, max_length=30)
     starting_weights_kg: dict[str, float]
 
     @field_validator("equipment")

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiftPilot</title>
+<style>
+:root{--bg:#1b100b;--panel:#26160f;--panel2:#341f15;--line:#4d301f;--text:#fbeee6;--mute:#bb9c8d;--acc:#1de9d3;--acc2:#ff2fa8;--warn:#ffb86b;--bad:#ff5470;--ok:#1de9d3;--onacc:#1b100b;--r:12px}
+*{box-sizing:border-box}
+input[type=checkbox]{accent-color:var(--acc2)}
+body{margin:0;background:radial-gradient(1200px 500px at 85% -10%,#ff2fa81f,transparent 60%),radial-gradient(900px 500px at -10% 0%,#1de9d31a,transparent 55%),var(--bg);background-attachment:fixed;color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;letter-spacing:.3px}.logo b{color:var(--acc2);text-shadow:0 0 14px #ff2fa8aa}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.badge.groq{color:var(--acc2);border-color:var(--acc2)}.badge.offline{color:var(--warn);border-color:var(--warn)}
+.sp{flex:1}
+nav{display:flex;gap:4px;padding:8px 24px 0;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto}
+nav button{background:none;border:0;color:var(--mute);padding:10px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--text);border-color:var(--acc2);font-weight:600;box-shadow:0 2px 0 0 var(--acc2)}
+nav button:hover{color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 80px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:16px}.card h3{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.alert{border-left:4px solid var(--warn);background:var(--panel2)}
+.alert.bad{border-color:var(--bad)}.alert.ok{border-color:var(--ok)}.alert.info{border-color:var(--acc2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.scroll{overflow-x:auto}
+input,select,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;max-width:100%}
+input[type=number]{width:84px}input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);outline-offset:-1px}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.b{background:var(--acc);color:var(--onacc);box-shadow:0 0 16px #1de9d355;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.b:hover{filter:brightness(1.1)}button.b:disabled{opacity:.5;cursor:wait}
+button.b.sec{background:var(--panel2);color:var(--text);border:1px solid var(--line);box-shadow:none}button.b.sec:hover{border-color:var(--acc2)}
+button.b.ok{background:var(--ok);color:var(--onacc)}button.b.bad{background:var(--acc2);color:#fff;box-shadow:0 0 16px #ff2fa855}button.b.sm{padding:4px 9px;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;background:var(--panel2);border:1px solid var(--line)}
+.pill.progress{color:var(--ok);border-color:var(--ok)}.pill.deload,.pill.withheld{color:var(--bad);border-color:var(--bad)}
+.pill.repeat{color:var(--mute)}.pill.swap{color:var(--acc2);border-color:var(--acc2)}.pill.baseline{color:var(--acc);border-color:var(--acc)}.pill.ask{color:var(--warn);border-color:var(--warn)}
+.big{font-weight:700;font-size:15px}.mute{color:var(--mute)}.small{font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}.kpi b{display:block;font-size:20px;color:var(--acc)}.kpi span{color:var(--mute);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);cursor:pointer;user-select:none}
+.chip input{margin:0}.chip.on{border-color:var(--acc2);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+details{margin-top:4px}summary{cursor:pointer;color:var(--acc2);font-size:12px}
+.ev{margin:6px 0 0;padding:0;list-style:none;font-size:12px;color:var(--mute)}.ev li{padding:2px 0}.ev .cited{color:var(--text)}.ev code{color:var(--acc)}
+.sess{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;background:var(--panel2)}
+.ex{margin-top:10px}.ex .hd{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+td input[type=number]{width:72px}td input[type=text]{width:100%;min-width:120px}
+.toast{position:fixed;right:20px;bottom:20px;max-width:440px;padding:12px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 30px #000a,0 0 22px #ff2fa833;z-index:20;white-space:pre-wrap}
+.toast.err{border-color:var(--bad)}.toast.ok{border-color:var(--ok)}
+.st-ok{color:var(--ok)}.st-error,.st-denied,.st-provider_error{color:var(--bad)}
+.empty{text-align:center;padding:40px;color:var(--mute)}
+pre{background:var(--panel2);padding:10px;border-radius:8px;overflow:auto;font-size:12px;max-height:260px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #0004;border-top-color:currentColor;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px}@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Lift<b>Pilot</b></div>
+  <span id="prov" class="badge">…</span>
+  <div class="sp"></div>
+  <div class="row"><label style="margin:0">Lifter</label><select id="userSel"></select><button class="b sec sm" onclick="newLifter()">+ New lifter</button></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={user:localStorage.getItem("lp_user")||"",view:"today",info:null,users:[],state:null,cat:[],samples:null,plans:null,draft:null,logTab:"build"};
+const TABS=[["today","Today"],["log","Log workout"],["profile","Profile & equipment"],["memory","Memory & history"],["audit","Audit & database"]];
+
+async function api(path,body){
+  const opt=body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+  const r=await fetch(path,opt);const j=await r.json().catch(()=>({error:"bad response"}));
+  if(!r.ok||j.error){throw new Error(j.error||("HTTP "+r.status))}
+  return j;
+}
+let tt;function toast(msg,kind="ok"){const t=$("#toast");t.textContent=msg;t.className="toast "+kind;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",kind==="err"?9000:4000)}
+async function act(btn,fn,okMsg){
+  const old=btn&&btn.innerHTML;if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> working…'}
+  try{const r=await fn();if(okMsg)toast(typeof okMsg==="function"?okMsg(r):okMsg);await refresh();return r}
+  catch(e){toast(e.message,"err")}finally{if(btn){btn.disabled=false;btn.innerHTML=old}}
+}
+async function refresh(){
+  S.users=await api("/api/users");
+  if(S.user&&!S.users.find(u=>u.user_id===S.user))S.user="";
+  if(!S.user&&S.users.length)S.user=S.users[0].user_id;
+  localStorage.setItem("lp_user",S.user);
+  S.state=S.user?await api("/api/state?user="+S.user):null;
+  render();
+}
+function render(){
+  const us=$("#userSel");us.innerHTML=S.users.map(u=>`<option value="${esc(u.user_id)}" ${u.user_id===S.user?"selected":""}>${esc(u.display_name)} (${esc(u.user_id)})</option>`).join("")||"<option>— none —</option>";
+  $("#nav").innerHTML=TABS.map(([k,l])=>`<button class="${S.view===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("");
+  const st=S.state;
+  if(!st||S.view==="setup"){return viewSetup()}
+  ({today:viewToday,log:viewLog,profile:viewProfile,memory:viewMemory,audit:viewAudit}[S.view]||viewToday)();
+}
+function go(v){S.view=v;render()}
+$("#userSel").onchange=e=>{S.user=e.target.value;S.draft=null;refresh()};
+function newLifter(){S.view="setup";render()}
+
+/* ---------- helpers ---------- */
+const kg=v=>v==null?"—":(+v)+" kg";
+const splitLabel=id=>{const s=(S.info&&S.info.splits||[]).find(x=>x.id===id);return s?s.label:(id||"Auto")};
+function planTable(p,opts={}){
+  if(!p)return"";
+  const renderRows=items=>items.map(i=>{
+    const ev=(i.evidence||[]).map(e=>`<li class="${e.cited?"cited":""}"><code>${esc(e.ref)}</code> ${esc(e.text)}${e.cited?" ✔ cited":""}</li>`).join("");
+    const fl=(i.flags||[]).map(f=>`<div class="small mute">⚑ ${esc(typeof f==="string"?f:JSON.stringify(f))}</div>`).join("");
+    return `<tr><td>${i.position}</td><td><div class="big">${esc(i.exercise_name)}</div>${i.swapped_from?`<div class="small mute">replaces ${esc(i.swapped_from)}</div>`:""}</td>
+      <td><span class="pill ${esc(i.action)}">${esc(i.action)}</span></td>
+      <td>${i.weight_kg==null?"—":`${i.sets}×${i.target_reps} @ <b>${kg(i.weight_kg)}</b>`}</td>
+      <td><span class="small">${esc(i.source==="llm"?(S.info&&S.info.provider):i.source)}</span></td>
+      <td>${esc(i.rationale)}${fl}${ev?`<details><summary>evidence (${i.evidence.length})</summary><ul class="ev">${ev}</ul></details>`:""}</td></tr>`}).join("");
+  const groups=[];const byDay=new Map();
+  for(const it of p.items){const k=it.day_label||"";if(!byDay.has(k)){const arr=[];byDay.set(k,arr);groups.push([k,arr])}byDay.get(k).push(it)}
+  if(groups.length>1||(groups.length===1&&groups[0][0])){
+    return groups.map(([day,items])=>`<div class="sess" style="margin-top:10px"><div class="row" style="margin-bottom:8px"><b style="color:var(--acc)">${esc(day||"Workout")}</b><span class="mute small">${items.length} exercise${items.length===1?"":"s"}</span></div>
+      <div class="scroll"><table><tr><th>#</th><th>Exercise</th><th>Action</th><th>Prescription</th><th>Decided by</th><th>Why / evidence</th></tr>${renderRows(items)}</table></div></div>`).join("");
+  }
+  return `<div class="scroll"><table><tr><th>#</th><th>Exercise</th><th>Action</th><th>Prescription</th><th>Decided by</th><th>Why / evidence</th></tr>${renderRows(p.items)}</table></div>`;
+}
+const fmtTs=t=>t?String(t).replace("T"," ").replace(/\.\d+Z$/,"Z"):"—";
+
+/* ---------- SETUP / onboarding ---------- */
+async function viewSetup(){
+  if(!S.cat.length)S.cat=await api("/api/catalogue");
+  if(!S.samples)S.samples=await api("/api/samples");
+  const equip=[...new Set(S.cat.flatMap(c=>c.equipment_required.split(",")))].sort();
+  const sp=S.samples.profiles;
+  const splits=S.info&&S.info.splits||[];
+  $("#main").innerHTML=`
+  <div class="card"><h2>Onboard a lifter</h2><p class="sub">You enter this once. The agent saves it as <b>pending</b>; nothing is active until you approve it.</p>
+    <div class="row" style="margin-bottom:12px"><label style="margin:0">Quick fill:</label><select id="sample"><option value="">— blank —</option>${Object.keys(sp).map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>
+    <div class="grid g3">
+      <div><label>Name</label><input id="f_name" value=""></div>
+      <div><label>User id (a-z, 0-9, - _)</label><input id="f_id" value=""></div>
+      <div><label>Goal</label><select id="f_goal">${["strength","hypertrophy","general fitness","endurance"].map(g=>`<option>${g}</option>`).join("")}</select></div>
+      <div><label>Training split</label><select id="f_split">${splits.map(s=>`<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("")}</select><div id="splitDesc" class="small mute" style="margin-top:4px"></div></div>
+      <div><label>Days per week: <b id="dv">3</b></label><input id="f_days" type="range" min="1" max="7" value="3" oninput="dv.textContent=this.value" style="width:100%"></div>
+    </div>
+    <h3>Equipment you have</h3><div class="chips" id="f_equip">${equip.map(e=>`<label class="chip"><input type="checkbox" value="${esc(e)}"> ${esc(e)}</label>`).join("")}</div>
+    <div class="row" style="margin-top:14px"><h3 style="margin:0">Program &amp; starting weights (kg)</h3><button class="b sec sm" type="button" id="autoPick">Auto-pick exercises for split</button></div>
+    <p class="sub">Tick the lifts in your program and set the weight you start from (exercises are automatically organized into your chosen split days).</p>
+    <div class="scroll"><table id="f_prog"><tr><th></th><th>Exercise</th><th>Muscle / Pattern</th><th>Needs</th><th>Starting kg</th></tr>
+    ${S.cat.map(c=>`<tr><td><input type="checkbox" data-ex="${c.exercise_id}"></td><td>${esc(c.name)} <span class="mute small">${c.exercise_id}</span></td><td class="small mute">${esc(c.muscle_group)} · ${esc(c.movement_pattern)}</td><td class="small mute">${esc(c.equipment_required)}</td><td><input type="number" step="0.5" min="0" data-w="${c.exercise_id}" value="${Math.round(c.load_ratio*40/ (c.increment_kg||1))*(c.increment_kg||1)}"></td></tr>`).join("")}</table></div>
+    <div class="row" style="margin-top:14px"><button class="b" id="goOnb">Propose baseline</button></div>
+  </div>
+  <div id="pendingBox"></div>`;
+  const updSplit=()=>{const s=splits.find(x=>x.id===$("#f_split").value);$("#splitDesc").textContent=s?s.description:""};
+  $("#f_split").onchange=()=>{updSplit();const s=splits.find(x=>x.id===$("#f_split").value);if(s&&s.recommended_days){$("#f_days").value=s.recommended_days;$("#dv").textContent=s.recommended_days}};
+  updSplit();
+  $("#autoPick").onclick=()=>{
+    const s=splits.find(x=>x.id===$("#f_split").value)||splits[0];if(!s)return;
+    let eq=new Set([...document.querySelectorAll("#f_equip input:checked")].map(c=>c.value));
+    if(!eq.size){
+      s.presets.forEach(id=>{const c=S.cat.find(x=>x.exercise_id===id);if(c)c.equipment_required.split(",").forEach(t=>eq.add(t.trim()))});
+      document.querySelectorAll("#f_equip input").forEach(c=>{c.checked=eq.has(c.value);c.parentElement.classList.toggle("on",c.checked)});
+    }
+    const chosen=s.presets.filter(id=>{const c=S.cat.find(x=>x.exercise_id===id);return c&&c.equipment_required.split(",").every(t=>eq.has(t.trim()))});
+    document.querySelectorAll("[data-ex]").forEach(c=>c.checked=chosen.includes(c.dataset.ex));
+    toast(`Selected ${chosen.length} exercises for ${s.label}.`);
+  };
+  const fill=p=>{$("#f_name").value=p.display_name;$("#f_id").value=p.user_id;$("#f_goal").value=p.goal;$("#f_split").value=p.split||"auto";updSplit();$("#f_days").value=p.days_per_week;$("#dv").textContent=p.days_per_week;
+    document.querySelectorAll("#f_equip input").forEach(c=>{c.checked=p.equipment.includes(c.value);c.parentElement.classList.toggle("on",c.checked)});
+    document.querySelectorAll("[data-ex]").forEach(c=>c.checked=p.program.includes(c.dataset.ex));
+    for(const [k,v] of Object.entries(p.starting_weights_kg))document.querySelector(`[data-w="${k}"]`).value=v};
+  $("#sample").onchange=e=>{if(e.target.value)fill(sp[e.target.value])};
+  document.querySelectorAll("#f_equip input").forEach(c=>c.onchange=()=>c.parentElement.classList.toggle("on",c.checked));
+  $("#goOnb").onclick=e=>act(e.target,async()=>{
+    const program=[...document.querySelectorAll("[data-ex]:checked")].map(c=>c.dataset.ex);
+    if(!program.length)throw new Error("Select at least one exercise (or click Auto-pick exercises for split).");
+    const w={};program.forEach(x=>w[x]=document.querySelector(`[data-w="${x}"]`).value);
+    const body={user_id:$("#f_id").value.trim().toLowerCase(),display_name:$("#f_name").value.trim(),goal:$("#f_goal").value,split:$("#f_split").value,days_per_week:+$("#f_days").value,
+      equipment:[...document.querySelectorAll("#f_equip input:checked")].map(c=>c.value),program,starting_weights_kg:w};
+    const r=await api("/api/onboard",body);S.user=body.user_id;S.view="today";return r},r=>r.status==="already_onboarded"?"Already onboarded — nothing duplicated.":"Baseline proposed. Review it and approve.");
+}
+
+/* ---------- TODAY ---------- */
+function viewToday(){
+  const s=S.state,p=s.profile,e=s.equipment,cy=s.latest_cycle,c=s.counts||{};
+  let h="";
+  // pending baseline
+  if(s.pending_profile||s.pending_equipment){
+    const pp=s.pending_profile,pe=s.pending_equipment;
+    h+=`<div class="card alert info"><h2>Approve your baseline</h2><p class="sub">The agent has read your profile once. Nothing is current until you approve.</p>
+      ${pp?`<p><b>Profile v${pp.version}</b>: goal ${esc(pp.goal)}, ${pp.days_per_week} days/week, split ${esc(splitLabel(pp.split))}, program ${esc(pp.program.join(", "))}</p><p class="small mute">starting weights: ${esc(Object.entries(pp.starting_weights).map(([k,v])=>k+" "+v+" kg").join(", "))}</p>`:""}
+      ${pe?`<p><b>Equipment v${pe.version}</b>: ${esc(pe.items.join(", "))}</p>`:""}
+      <div class="row"><label style="margin:0">First workout date</label><input type="date" id="b_date" value="${new Date().toISOString().slice(0,10)}">
+      <button class="b ok" onclick="act(this,()=>api('/api/approve_baseline',{user:S.user,as_of:$('#b_date').value}),'Baseline approved. Baseline workout proposed.')">Approve baseline</button></div></div>`;
+  }
+  // open questions
+  for(const q of s.open_questions||[]){
+    const opts=q.options||q.options_json&&JSON.parse(q.options_json)||[];
+    h+=`<div class="card alert"><h2>The agent needs an answer</h2><p>${esc(q.question)}</p><div class="row">${opts.map(o=>{const v=typeof o==="string"?o:(o.value||o.id||o.choice);const l=typeof o==="string"?o:(o.label||v);
+      return `<button class="b sec" onclick="act(this,async()=>{await api('/api/answer',{user:S.user,question_id:${q.question_id},choice:'${esc(v)}'});return api('/api/resume',{user:S.user})},'Answer recorded — plan updated.')">${esc(l)}</button>`}).join("")}</div></div>`;
+  }
+  // safety holds
+  for(const hd of s.holds||[]){
+    h+=`<div class="card alert bad"><h2>⚠ Safety hold: ${esc(hd.scope)}</h2><p>You reported: “${esc(hd.excerpt)}”. This lift is <b>withheld</b>. Please rest it and speak to a qualified professional. LiftPilot makes no medical judgement.</p>
+      <div class="row"><input id="rh${hd.hold_id}" placeholder="Note: e.g. physio cleared me on 12 Oct" style="flex:1;min-width:220px"><button class="b sec" onclick="act(this,()=>api('/api/release_hold',{user:S.user,hold_id:${hd.hold_id},note:$('#rh${hd.hold_id}').value}),'Hold released on your statement (not judged).')">I was cleared by a professional — release</button></div></div>`;
+  }
+  // proposal
+  const pr=s.proposal,cur=s.current_plan;
+  if(pr&&(!cur||pr.plan_id!==cur.plan_id)&&pr.decision==null&&cy&&["AWAITING_APPROVAL","AWAITING_ANSWERS"].includes(cy.phase)){
+    h+=`<div class="card alert info"><h2>Proposed plan #${pr.plan_id} <span class="badge">cycle ${cy.cycle_no} · ${esc(cy.phase)}</span></h2>
+      <p class="sub">${pr.blocked?"This plan is blocked until questions are answered.":"Review the actions and the evidence behind each one. It becomes current only when you approve."}</p>${planTable(pr)}
+      <div class="row" style="margin-top:12px"><button class="b ok" ${cy.phase!=="AWAITING_APPROVAL"?"disabled":""} onclick="act(this,()=>api('/api/approve_plan',{user:S.user,plan_id:${pr.plan_id},approve:true}),r=>r.status==='approved_export_failed'?'Approved, but export failed: press Retry export.':'Plan approved and exported.')">Approve plan</button>
+      <button class="b bad" onclick="act(this,()=>api('/api/approve_plan',{user:S.user,plan_id:${pr.plan_id},approve:false}),'Plan rejected.')">Reject</button>
+      <button class="b sec" onclick="act(this,()=>api('/api/resume',{user:S.user,replan:true}),'Fresh proposal made.')">Re-plan</button></div></div>`;
+  }else if(cy&&cy.phase==="APPROVED_EXPORT_PENDING"){
+    h+=`<div class="card alert bad"><h2>Export did not finish</h2><p>Your approval is saved. Retry the export — nothing is duplicated.</p><button class="b" onclick="act(this,()=>api('/api/resume',{user:S.user}),'Export retried.')">Retry export</button></div>`;
+  }
+  // KPIs
+  h=`<div class="kpis">
+    <div class="kpi"><b>${cy?cy.cycle_no:"—"}</b><span>latest cycle ${cy?"· "+esc(cy.phase):""}</span></div>
+    <div class="kpi"><b>${p?p.days_per_week:"—"}</b><span>days / week · ${p?esc(p.goal):""}${p&&p.split?" · "+esc(splitLabel(p.split)):""}</span></div>
+    <div class="kpi"><b>${c.sets??0}</b><span>sets remembered</span></div>
+    <div class="kpi"><b>${(s.failed_lifts||[]).length}</b><span>failed lifts remembered</span></div>
+    <div class="kpi"><b>${(s.missed||[]).length}</b><span>missed sessions</span></div></div>`+h;
+  // current plan
+  if(cur){
+    h+=`<div class="card"><h2>Current approved plan <span class="badge">#${cur.plan_id} · as of ${esc(cur.as_of)}</span></h2><p class="sub">This is what you do next. Exported to Markdown and Excel in <code>${esc(S.info.out)}/${esc(S.user)}/</code></p>${planTable(cur)}
+      <div class="row" style="margin-top:12px"><button class="b sec sm" onclick="act(this,()=>api('/api/export',{user:S.user}),'Re-exported (your manual notes are preserved).')">Re-export files</button>
+      <button class="b sm" onclick="go('log')">Log my next workout →</button></div></div>`;
+  }else if(!s.pending_profile){h+=`<div class="card empty">No approved plan yet.</div>`}
+  // remembered
+  h+=`<div class="card"><h2>What the agent remembers</h2><p class="sub">Read back from SQLite on every request, not from this page.</p><div class="grid g2">
+    <div><h3>Failed lifts</h3>${(s.failed_lifts||[]).map(f=>`<div>• ${esc(f.exercise_id||f[0])} ${esc(f.weight_kg??"")} kg on ${esc(f.session_date||f.date||"")}</div>`).join("")||'<span class="mute">none</span>'}</div>
+    <div><h3>Missed sessions</h3>${(s.missed||[]).map(m=>`<div>• ${esc(m.session_date||m.date||JSON.stringify(m))}${m.reason?" — "+esc(m.reason):""}</div>`).join("")||'<span class="mute">none</span>'}</div></div></div>`;
+  $("#main").innerHTML=h;
+}
+
+/* ---------- LOG WORKOUT ---------- */
+function parseCsv(t){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+    else if(ch==='"')q=true;else if(ch===","){row.push(cur);cur=""}
+    else if(ch==="\n"){row.push(cur);rows.push(row);row=[];cur=""}else if(ch!=="\r")cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}
+  const hd=rows.shift();return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(hd.map((k,i)=>[k.trim(),r[i]??""])));
+}
+function csvToSessions(t){
+  const map=new Map();
+  for(const r of parseCsv(t)){
+    const k=r.date+"|"+r.session;if(!map.has(k))map.set(k,{date:r.date,label:r.session,status:r.status==="missed"?"missed":"done",reason:r.status==="missed"?r.note:"",exercises:[]});
+    const s=map.get(k);if(r.status==="done"&&r.exercise_id){let ex=s.exercises.find(e=>e.exercise_id===r.exercise_id);if(!ex){ex={exercise_id:r.exercise_id,sets:[]};s.exercises.push(ex)}
+      ex.sets.push({reps:+r.reps,weight:+r.weight_kg,difficulty:+r.difficulty,note:r.note})}}
+  return [...map.values()];
+}
+function nextDate(){const s=S.state;const base=(s.current_plan&&s.current_plan.as_of)||new Date().toISOString().slice(0,10);const d=new Date(base+"T00:00:00");d.setDate(d.getDate()+2);return d.toISOString().slice(0,10)}
+function planSession(dayFilter=""){
+  const cur=S.state.current_plan;const labels="ABCDEFG";
+  const items=(cur?cur.items:[]).filter(i=>i.weight_kg!=null&&(!dayFilter||i.day_label===dayFilter));
+  return {date:nextDate(),label:labels[(S.draft?S.draft.sessions.length:0)%7],status:"done",reason:"",
+    exercises:items.map(i=>({exercise_id:i.exercise_id,name:i.exercise_name,sets:Array.from({length:i.sets},()=>({reps:i.target_reps,weight:i.weight_kg,difficulty:3,note:""}))}))};
+}
+async function viewLog(){
+  const s=S.state;
+  if(!S.cat.length)S.cat=await api("/api/catalogue");
+  if(!S.samples)S.samples=await api("/api/samples");
+  const days=[...new Set((s.current_plan?s.current_plan.items:[]).map(i=>i.day_label).filter(Boolean))];
+  if(!S.draft)S.draft={sessions:[planSession(days[0]||"")],memory:true,csv:""};
+  const d=S.draft,blocked=!s.current_plan?"You need an approved plan before logging a workout.":(s.latest_cycle&&!["DONE","REJECTED"].includes(s.latest_cycle.phase)&&s.latest_cycle.cycle_no>0?`Cycle ${s.latest_cycle.cycle_no} is still open (${s.latest_cycle.phase}). Approve or reject its plan first.`:"");
+  const name=id=>(S.cat.find(c=>c.exercise_id===id)||{name:id}).name;
+  const sess=d.sessions.map((x,si)=>`<div class="sess">
+    <div class="row"><div><label>Date</label><input type="date" value="${esc(x.date)}" onchange="S.draft.sessions[${si}].date=this.value"></div>
+      <div><label>Session</label><input value="${esc(x.label)}" style="width:70px" onchange="S.draft.sessions[${si}].label=this.value"></div>
+      <div><label>Status</label><select onchange="S.draft.sessions[${si}].status=this.value;viewLog()"><option value="done" ${x.status==="done"?"selected":""}>Trained</option><option value="missed" ${x.status==="missed"?"selected":""}>Missed</option></select></div>
+      ${x.status==="missed"?`<div style="flex:1"><label>Reason</label><input value="${esc(x.reason)}" style="width:100%" onchange="S.draft.sessions[${si}].reason=this.value"></div>`:""}
+      <div class="sp"></div><button class="b sec sm" onclick="S.draft.sessions.splice(${si},1);viewLog()">Remove session</button></div>
+    ${x.status==="done"?x.exercises.map((ex,ei)=>`<div class="ex"><div class="hd"><b>${esc(name(ex.exercise_id))}</b><span class="mute small">${esc(ex.exercise_id)}</span><button class="b sec sm" onclick="S.draft.sessions[${si}].exercises.splice(${ei},1);viewLog()">remove</button></div>
+      <div class="scroll"><table><tr><th>Set</th><th>Reps</th><th>Weight kg</th><th>Difficulty 1-5</th><th>Note (pain, form…)</th><th></th></tr>
+      ${ex.sets.map((st,k)=>`<tr><td>${k+1}</td><td><input type="number" min="0" max="100" value="${st.reps}" onchange="S.draft.sessions[${si}].exercises[${ei}].sets[${k}].reps=+this.value"></td>
+        <td><input type="number" step="0.5" min="0" value="${st.weight}" onchange="S.draft.sessions[${si}].exercises[${ei}].sets[${k}].weight=+this.value"></td>
+        <td><select onchange="S.draft.sessions[${si}].exercises[${ei}].sets[${k}].difficulty=+this.value">${[1,2,3,4,5].map(n=>`<option ${n===st.difficulty?"selected":""}>${n}</option>`).join("")}</select></td>
+        <td><input type="text" value="${esc(st.note)}" onchange="S.draft.sessions[${si}].exercises[${ei}].sets[${k}].note=this.value"></td>
+        <td><button class="b sec sm" onclick="S.draft.sessions[${si}].exercises[${ei}].sets.splice(${k},1);viewLog()">✕</button></td></tr>`).join("")}</table></div>
+      <button class="b sec sm" onclick="const a=S.draft.sessions[${si}].exercises[${ei}].sets;a.push({...(a[a.length-1]||{reps:5,weight:20,difficulty:3}),note:''});viewLog()">+ set</button></div>`).join(""):""}
+    ${x.status==="done"?`<div class="row" style="margin-top:10px"><select id="addex${si}">${S.cat.map(c=>`<option value="${c.exercise_id}">${esc(c.name)}</option>`).join("")}</select>
+      <button class="b sec sm" onclick="S.draft.sessions[${si}].exercises.push({exercise_id:$('#addex${si}').value,sets:[{reps:5,weight:20,difficulty:3,note:''}]});viewLog()">+ exercise</button></div>`:""}
+  </div>`).join("");
+  $("#main").innerHTML=`<div class="card"><h2>Log a workout</h2><p class="sub">Give the agent <b>only the new sessions</b>. Everything older it already remembers. It was prefilled from your current plan — change what you actually did.</p>
+    ${blocked?`<div class="card alert bad" style="margin:0 0 12px">${esc(blocked)}</div>`:""}
+    <div class="row" style="margin-bottom:12px"><button class="b sm ${S.logTab==="build"?"":"sec"}" onclick="S.logTab='build';viewLog()">Build it here</button><button class="b sm ${S.logTab==="csv"?"":"sec"}" onclick="S.logTab='csv';viewLog()">Paste / upload CSV</button>
+      ${days.length&&S.logTab==="build"?`<label style="margin:0">Prefill day</label><select id="dayPick" onchange="if(this.value!=='__none'){S.draft.sessions[0]=planSession(this.value);viewLog()}"><option value="__none">—</option><option value="">All days</option>${days.map(dl=>`<option value="${esc(dl)}">${esc(dl)}</option>`).join("")}</select>`:""}
+      <div class="sp"></div><label style="margin:0">Load sample log</label><select id="smp"><option value="">—</option>${Object.keys(S.samples.logs).map(k=>`<option>${esc(k)}</option>`).join("")}</select></div>
+    ${S.logTab==="build"?sess+`<div class="row"><button class="b sec sm" onclick="S.draft.sessions.push(planSession());viewLog()">+ Add another session</button></div>`
+      :`<div class="row" style="margin-bottom:8px"><input type="file" id="fileIn" accept=".csv"></div><textarea id="csvTa" rows="12" style="width:100%;font-family:monospace" placeholder="date,session,exercise_id,set_no,reps,weight_kg,difficulty,status,note">${esc(d.csv)}</textarea>`}
+    <div class="row" style="margin-top:16px"><label style="margin:0;display:flex;gap:6px;align-items:center" title="Diagnostic for the A/B demo: the agent ignores what it remembers"><input type="checkbox" ${d.memory?"checked":""} onchange="S.draft.memory=this.checked"> Use memory</label>
+      <div class="sp"></div><button class="b" id="submitLog" ${blocked?"disabled":""}>Submit log → get next workout</button></div></div>`;
+  $("#smp").onchange=e=>{if(!e.target.value)return;const t=S.samples.logs[e.target.value];S.draft.csv=t;S.draft.sessions=csvToSessions(t);toast("Sample loaded: "+e.target.value+" (check the date makes sense for this lifter).");viewLog()};
+  if($("#fileIn"))$("#fileIn").onchange=async e=>{S.draft.csv=await e.target.files[0].text();viewLog()};
+  $("#submitLog").onclick=e=>act(e.target,async()=>{
+    const body={user:S.user,memory:S.draft.memory};
+    if(S.logTab==="csv"){S.draft.csv=$("#csvTa").value;body.csv=S.draft.csv}else body.sessions=S.draft.sessions;
+    const r=await api("/api/cycle",body);S.draft=null;S.view="today";return r},
+    r=>r.status==="already_processed"?"Same log already processed — nothing duplicated.":"Log processed. Review the proposed plan.");
+}
+
+/* ---------- PROFILE & EQUIPMENT ---------- */
+async function viewProfile(){
+  const s=S.state,p=s.profile,e=s.equipment;
+  if(!S.cat.length)S.cat=await api("/api/catalogue");
+  const all=[...new Set(S.cat.flatMap(c=>c.equipment_required.split(",")))].sort();
+  const pend=(s.pending_profile&&s.profile)?s.pending_profile:null,pendE=(s.pending_equipment&&s.equipment)?s.pending_equipment:null;
+  const splits=S.info&&S.info.splits||[];
+  const goals=p&&!["strength","hypertrophy","general fitness","endurance"].includes(p.goal)?[p.goal,"strength","hypertrophy","general fitness","endurance"]:["strength","hypertrophy","general fitness","endurance"];
+  $("#main").innerHTML=`
+  ${pend?`<div class="card alert info"><h2>Pending profile change</h2><p>goal ${esc(p.goal)}, ${p.days_per_week} d/w, ${esc(splitLabel(p.split))} → <b>${esc(pend.goal)}, ${pend.days_per_week} d/w, ${esc(splitLabel(pend.split))}</b> ${pend.change_reason?"("+esc(pend.change_reason)+")":""}</p><div class="row"><button class="b ok" onclick="act(this,()=>api('/api/approve_change',{user:S.user,kind:'profile',subject_id:${pend.profile_id}}),'Profile change approved. Re-plan if a proposal was open.')">Approve</button><button class="b bad" onclick="act(this,()=>api('/api/approve_change',{user:S.user,kind:'profile',subject_id:${pend.profile_id},approve:false}),'Rejected.')">Reject</button></div></div>`:""}
+  ${pendE?`<div class="card alert info"><h2>Pending equipment change</h2><p>${esc(e.items.join(", "))}<br>→ <b>${esc(pendE.items.join(", "))}</b></p><div class="row"><button class="b ok" onclick="act(this,()=>api('/api/approve_change',{user:S.user,kind:'equipment',subject_id:${pendE.equipment_id}}),'Equipment change approved. Affected lifts will be swapped next cycle.')">Approve</button><button class="b bad" onclick="act(this,()=>api('/api/approve_change',{user:S.user,kind:'equipment',subject_id:${pendE.equipment_id},approve:false}),'Rejected.')">Reject</button></div></div>`:""}
+  <div class="card"><h2>Training profile</h2><p class="sub">Changes are proposed and take effect only after you approve. The old version is kept as <i>superseded</i>.</p>
+    ${p?`<div class="grid g3"><div><label>Goal</label><select id="p_goal">${goals.map(g=>`<option ${g===p.goal?"selected":""}>${esc(g)}</option>`).join("")}</select></div>
+    <div><label>Training split</label><select id="p_split">${splits.map(sp=>`<option value="${esc(sp.id)}" ${sp.id===(p.split||"auto")?"selected":""}>${esc(sp.label)}</option>`).join("")}</select></div>
+    <div><label>Days per week: <b id="pdv">${p.days_per_week}</b></label><input id="p_days" type="range" min="1" max="7" value="${p.days_per_week}" oninput="pdv.textContent=this.value" style="width:100%"></div>
+    <div><label>Reason</label><input id="p_reason" placeholder="e.g. switching to Upper/Lower"></div></div>
+    <p class="small mute">Program: ${esc(p.program.join(", "))} · starting weights ${esc(Object.entries(p.starting_weights).map(([k,v])=>k+" "+v).join(", "))}</p>
+    <button class="b" onclick="act(this,()=>api('/api/change_profile',{user:S.user,goal:$('#p_goal').value,split:$('#p_split').value,days:+$('#p_days').value,reason:$('#p_reason').value}),'Profile change proposed — approve it above.')">Propose change</button>`:'<span class="mute">No approved profile yet.</span>'}</div>
+  <div class="card"><h2>Equipment</h2><p class="sub">Untick what you can no longer use (e.g. the barbell area closed). Exercises that need it will be swapped.</p>
+    ${e?`<div class="chips" id="eqChips">${all.map(i=>`<label class="chip ${e.items.includes(i)?"on":""}"><input type="checkbox" value="${esc(i)}" ${e.items.includes(i)?"checked":""} onchange="this.parentElement.classList.toggle('on',this.checked)"> ${esc(i)}</label>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><input id="e_reason" placeholder="Reason (kept in history)" style="flex:1;min-width:200px"><button class="b" onclick="act(this,()=>api('/api/change_equipment',{user:S.user,set:[...document.querySelectorAll('#eqChips input:checked')].map(c=>c.value),reason:$('#e_reason').value}),'Equipment change proposed — approve it above.')">Propose change</button></div>`:""}</div>`;
+}
+
+/* ---------- MEMORY & HISTORY ---------- */
+async function viewMemory(){
+  const s=S.state;const plans=await api("/api/plans?user="+S.user);
+  const out=await api("/api/table?user="+S.user+"&name=outcomes");
+  $("#main").innerHTML=`
+  <div class="card"><h2>Version history</h2><p class="sub">Corrections never overwrite — the old value stays as <i>superseded</i>.</p><div class="grid g2">
+   <div><h3>Profile</h3>${s.profile_history.map(x=>`<div class="small">v${x.version} <span class="pill">${esc(x.status)}</span> ${esc(x.goal)}, ${x.days_per_week} d/w, ${esc(splitLabel(x.split))} — ${esc(x.change_reason||"")}<br><span class="mute">approved ${fmtTs(x.approved_at)}${x.superseded_at?" · superseded "+fmtTs(x.superseded_at):""}</span></div>`).join("<br>")}</div>
+   <div><h3>Equipment</h3>${s.equipment_history.map(x=>`<div class="small">v${x.version} <span class="pill">${esc(x.status)}</span> ${esc(x.items.join(", "))} — ${esc(x.change_reason||"")}<br><span class="mute">approved ${fmtTs(x.approved_at)}${x.superseded_at?" · superseded "+fmtTs(x.superseded_at):""}</span></div>`).join("<br>")}</div></div></div>
+  <div class="card"><h2>Plan history</h2>${plans.map(p=>`<details open><summary>Plan #${p.plan_id} · cycle ${p.cycle_no} · as of ${esc(p.as_of)} · ${esc(p.decision||"pending")} · ${esc(p.provider)}</summary>
+     <div class="scroll"><table><tr><th>Day</th><th>Exercise</th><th>Action</th><th>Prescription</th><th>Why</th></tr>${p.items.map(i=>`<tr><td class="small mute">${esc(i.day_label||"—")}</td><td>${esc(i.exercise_name)}</td><td><span class="pill ${esc(i.action)}">${esc(i.action)}</span></td><td>${i.weight_kg==null?"—":`${i.sets}×${i.target_reps} @ ${kg(i.weight_kg)}`}</td><td class="small">${esc(i.rationale)}</td></tr>`).join("")}</table></div></details>`).join("")||'<span class="mute">none</span>'}</div>
+  <div class="card"><h2>Computed outcomes</h2><p class="sub">Calculated in Python (not by the model): top weight, e1RM, volume, success/failure.</p>${tbl(out)}</div>`;
+}
+function tbl(rows){
+  if(!rows.length)return'<span class="mute">no rows</span>';
+  const ks=Object.keys(rows[0]);
+  return `<div class="scroll"><table><tr>${ks.map(k=>`<th>${esc(k)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${ks.map(k=>`<td class="${k==="status"?"st-"+esc(r[k]):""}">${esc(r[k])}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+
+/* ---------- AUDIT ---------- */
+let auditT=null;
+async function viewAudit(){
+  const tabs=["action_log","sets","outcomes","sessions","approvals","plans","documents","holds","llm","cycles","exports"];
+  const cur=S.auditTab||"action_log";
+  const data=cur==="action_log"?await api("/api/log?user="+S.user+"&n=200"):await api("/api/table?user="+S.user+"&name="+cur);
+  let body;
+  if(cur==="action_log"){
+    const kinds=["all",...new Set(data.map(r=>r.kind))],f=S.auditKind||"all";
+    const rows=data.filter(r=>f==="all"||r.kind===f).reverse();
+    body=`<div class="row" style="margin-bottom:8px"><label style="margin:0">Kind</label><select onchange="S.auditKind=this.value;viewAudit()">${kinds.map(k=>`<option ${k===f?"selected":""}>${esc(k)}</option>`).join("")}</select><span class="mute small">${rows.length} events, newest first</span></div>
+      <div class="scroll"><table><tr><th>Time (UTC)</th><th>Actor</th><th>Kind</th><th>Name</th><th>Status</th><th>ms</th><th>Detail</th></tr>${rows.map(r=>`<tr><td class="small">${fmtTs(r.ts)}</td><td>${esc(r.actor)}</td><td>${esc(r.kind)}</td><td>${esc(r.name)}</td><td class="st-${esc(r.status)}">${esc(r.status)}</td><td>${r.latency_ms??""}</td><td class="small mute">${esc(r.detail_json||"")}</td></tr>`).join("")}</table></div>`;
+  }else body=tbl(data);
+  $("#main").innerHTML=`<div class="card"><h2>Audit trail &amp; raw database</h2><p class="sub">Every tool call, memory read/write, model call, approval and refusal is stored in SQLite (<code>${esc(S.info.db)}</code>). This is a live view of the real tables.</p>
+    <div class="chips" style="margin-bottom:12px">${tabs.map(t=>`<button class="b sm ${t===cur?"":"sec"}" onclick="S.auditTab='${t}';viewAudit()">${t}</button>`).join("")}<button class="b sec sm" onclick="viewAudit()">↻ refresh</button></div>${body}</div>
+    <div class="card alert bad"><h2>Danger zone</h2><p class="sub">Erase all of this lifter's data (rows, exports). Only a hashed tombstone remains.</p><div class="row"><input id="eraseIn" placeholder="type ${esc(S.user)} to confirm"><button class="b bad" onclick="act(this,()=>api('/api/erase',{user:S.user,confirm:$('#eraseIn').value}),'Erased.')">Erase lifter</button></div></div>`;
+}
+
+(async()=>{
+  try{S.info=await api("/api/info");const b=$("#prov");b.textContent=S.info.provider==="groq"?"decisions by Groq · "+S.info.model:"decisions by offline stand-in (no LLM)";b.className="badge "+S.info.provider;
+    await refresh();if(!S.users.length){S.view="setup";render()}}
+  catch(e){$("#main").innerHTML=`<div class="card alert bad"><h2>Cannot reach the server</h2><p>${esc(e.message)}</p></div>`}
+})();
+</script>
+</body>
+</html>

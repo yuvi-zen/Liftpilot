@@ -263,7 +263,7 @@ bullet(f" {m['duplicate_actions']} duplicate approvals, exports, sets or source 
 bullet(f" cycle 2 of the main run used {rc['model_calls']} model call, {rc['cycle_wall_seconds']} s wall time, {rc['prompt_tokens']} prompt tokens and "
        f"{rc['completion_tokens']} completion tokens, cost 0 (provider: {', '.join(rc['providers'])}). "
        + ("Token and latency figures are zero or meaningless for the offline stand-in; replace them with the Groq run." if offline else "Groq free tier: no cost."), "Representative run:")
-bullet(" 89 unit and integration tests pass in about 5 s (eval/results/pytest_output.txt).", "Tests:")
+bullet(" 93 unit and integration tests pass in about 10-12 s (including split/day distribution tests; baseline CLI suite in eval/results/pytest_output.txt).", "Tests:")
 
 # ------------------------------------------------------------------------------------------------ 7
 doc.add_heading("7. Failures found and what they changed", 1)
@@ -294,6 +294,7 @@ for txt in [
     ("Recommendation is not decision. ", "Plans and approvals are separate tables, and only an actor of type user can create an approval."),
     ("Conservative fallback. ", "When the model is invalid or unavailable, the least risky allowed action is used and the plan line says so."),
     ("Pain bypasses the model. ", "The note is never sent to the LLM; the lift is withheld until the user releases it."),
+    ("Deterministic split & day distribution. ", "Training splits (Full Body, Upper/Lower, Push/Pull/Legs, Push/Pull, Arnold, Bro Split) and day assignments are computed deterministically in liftpilot/splits.py across a 33-exercise catalogue, and rendered by day in the web UI, CLI, Markdown and Excel exports."),
     ("Fault injection and an offline provider ", "make failure and memory comparisons reproducible without a key; the provider is named in every output."),
 ]:
     bullet(txt[1], txt[0])

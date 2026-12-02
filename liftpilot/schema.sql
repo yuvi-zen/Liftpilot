@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS profile_versions (
   version               INTEGER NOT NULL,
   goal                  TEXT NOT NULL,
   days_per_week         INTEGER NOT NULL CHECK (days_per_week BETWEEN 1 AND 7),
+  split                 TEXT NOT NULL DEFAULT 'auto',
   units                 TEXT NOT NULL DEFAULT 'kg',
   program_json          TEXT NOT NULL,          -- ordered list of exercise ids in the routine
   starting_weights_json TEXT NOT NULL,          -- {exercise_id: kg}
@@ -124,6 +125,7 @@ CREATE TABLE IF NOT EXISTS plan_items (
   plan_id       INTEGER NOT NULL REFERENCES workout_plans(plan_id) ON DELETE CASCADE,
   user_id       TEXT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
   position      INTEGER NOT NULL,
+  day_label     TEXT NOT NULL DEFAULT '',
   exercise_id   TEXT NOT NULL,
   exercise_name TEXT NOT NULL,
   action        TEXT NOT NULL CHECK (action IN ('baseline','progress','repeat','deload','swap','ask','withheld')),

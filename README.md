@@ -24,8 +24,9 @@ Requires Python 3.11+ (developed on 3.13).
 ```bash
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                                      # 89 tests, ~5 s
+python -m pytest -q                                      # 93 tests, ~10 s
 python scripts/run_demo.py                               # full 16-step demo, offline stand-in model
+python -m liftpilot.web --provider groq --port 8000      # web UI at http://127.0.0.1:8000
 ```
 
 ### Using the real model (Groq free tier)
@@ -40,6 +41,10 @@ python docs/build_proposal.py                            # one-page proposal (re
 ```
 
 > **Honest note on the shipped results.** The sandbox this project was built in could not reach Groq, so the results in `eval/results/` were produced with the **offline rule-based stand-in** (`liftpilot/llm.py: OfflinePolicyProvider`). It is deterministic and clearly labelled in every output ("decisions by offline_policy"); it is *not* an LLM. The Groq client is tested with a mock transport (`tests/test_memory_and_llm.py`) but **has not been run against the live API**. Re-run the two commands above with your key before you submit and quote those numbers.
+
+### Training splits & web UI
+
+Plans are distributed across training days deterministically (`liftpilot/splits.py`) based on the lifter's chosen split (`auto`, `full_body`, `upper_lower`, `ppl`, `push_pull`, `arnold`, `bro_split`) and `days_per_week`. The web UI (`python -m liftpilot.web --provider groq --port 8000`) lets you choose or switch splits, auto-pick exercises from the 33-exercise catalogue, view plans grouped by training day, and prefill workout logs by day.
 
 ## Everyday use
 
@@ -78,15 +83,16 @@ liftpilot/               the agent
   tools/                 log_reader.py  calculator.py  plan_writer.py   (+ memory store = 4th tool)
   safety.py              pain screen, instruction-injection screen
   actionlog.py           audit log, retries, fault injection
-  render.py  cli.py      readable output and the CLI
+  splits.py              training splits (Full Body, Upper/Lower, PPL, Push/Pull, Arnold, Bro) and day assignment
+  render.py  cli.py  web.py  readable CLI output, CLI, and local HTTP web server (`web/index.html`)
   evaluation/            harness.py (drives the real CLI) and run_all.py (13 scenarios + memory A/B + metrics)
-data/sample/             fictional users (alex, sam, casey, dana, eve) and 12-exercise catalogue
+data/sample/             fictional users (alex, sam, casey, dana, eve) and 33-exercise catalogue
 eval/expectations.json   expected outcomes, written BEFORE the first run
 eval/results/            scenario_results.md/.csv, memory_ab.md, metrics.json, transcripts/, pytest_output.txt, run_info.json
 outputs/                 sample generated plans (Markdown + Excel), demo database, action log (JSONL)
 docs/                    technical_report.docx/.pdf, proposal_one_page.docx, demo_script.md, memory_lifecycle.md, viva_prep.md, ai_disclosure.md
 scripts/                 run_demo.py, make_sample_data.py
-tests/                   89 tests
+tests/                   93 tests
 ```
 
 ## Versions

@@ -87,7 +87,7 @@ def test_profile_and_catalogue_validation(tmp_path):
     prof, sha, size, name = read_profile(SAMPLE / "alex" / "profile.json")
     assert prof.user_id == "alex" and prof.program[0] == "SQ" and "barbell" in prof.equipment
     rows, csha, csize, cname, rejected = read_catalogue(CATALOGUE)
-    assert len(rows) == 12 and rejected == 0
+    assert len(rows) == 33 and rejected == 0
     bad = tmp_path / "p.json"
     bad.write_text('{"user_id": "ALEX!!", "display_name": "x", "goal": "strength", "days_per_week": 3, "equipment": ["a"],'
                    '"program": ["SQ"], "starting_weights_kg": {"SQ": 1}}')

@@ -107,20 +107,20 @@ class MemoryStore:
         return row["v"]
 
     def propose_profile(self, user_id: str, *, goal: str, days: int, units: str, program: list[str],
-                        starting_weights: dict, doc_id: int | None, reason: str) -> int:
+                        starting_weights: dict, doc_id: int | None, reason: str, split: str = "auto") -> int:
         with self.db.tx():
             self.db.execute("UPDATE profile_versions SET status='rejected' WHERE user_id=? AND status='pending'",
                             (user_id,))
             ver = self._next_version("profile_versions", user_id)
             cur = self.db.execute(
-                "INSERT INTO profile_versions(user_id,version,goal,days_per_week,units,program_json,"
+                "INSERT INTO profile_versions(user_id,version,goal,days_per_week,split,units,program_json,"
                 "starting_weights_json,status,source_doc_id,change_reason,created_at,supersedes_id) "
-                "VALUES (?,?,?,?,?,?,?,'pending',?,?,?,(SELECT profile_id FROM profile_versions "
+                "VALUES (?,?,?,?,?,?,?,?,'pending',?,?,?,(SELECT profile_id FROM profile_versions "
                 "WHERE user_id=? AND status='approved'))",
-                (user_id, ver, goal, days, units, jdumps(program), jdumps(starting_weights), doc_id, reason,
-                 utc_now(), user_id))
+                (user_id, ver, goal, days, split or "auto", units, jdumps(program), jdumps(starting_weights),
+                 doc_id, reason, utc_now(), user_id))
             self._write(user_id, "profile.propose", {"profile_id": cur.lastrowid, "version": ver, "goal": goal,
-                                                     "days": days, "reason": reason})
+                                                     "days": days, "split": split or "auto", "reason": reason})
             return cur.lastrowid
 
     def propose_equipment(self, user_id: str, *, items: list[str], doc_id: int | None, reason: str) -> int:
@@ -283,12 +283,13 @@ class MemoryStore:
             plan_id = cur.lastrowid
             for pos, it in enumerate(items, start=1):
                 self.db.execute(
-                    "INSERT INTO plan_items(plan_id,user_id,position,exercise_id,exercise_name,action,source,sets,"
+                    "INSERT INTO plan_items(plan_id,user_id,position,day_label,exercise_id,exercise_name,action,source,sets,"
                     "target_reps,weight_kg,swapped_from,rationale,evidence_json,flags_json) "
-                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    (plan_id, user_id, pos, it["exercise_id"], it["exercise_name"], it["action"], it["source"],
-                     it.get("sets"), it.get("target_reps"), it.get("weight_kg"), it.get("swapped_from"),
-                     it["rationale"], jdumps(it.get("evidence", [])), jdumps(it.get("flags", []))))
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (plan_id, user_id, pos, it.get("day_label", ""), it["exercise_id"], it["exercise_name"],
+                     it["action"], it["source"], it.get("sets"), it.get("target_reps"), it.get("weight_kg"),
+                     it.get("swapped_from"), it["rationale"], jdumps(it.get("evidence", [])),
+                     jdumps(it.get("flags", []))))
             self._write(user_id, "plan.save", {"plan_id": plan_id, "revision": revision, "items": len(items),
                                                "blocked": blocked}, cycle_id, key=f"plan:{cycle_id}:{digest[:12]}")
             return plan_id, True

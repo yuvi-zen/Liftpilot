@@ -1,13 +1,34 @@
 exercise_id,name,muscle_group,movement_pattern,equipment_required,increment_kg,default_sets,default_reps,load_ratio
 SQ,Back Squat,legs,squat,"barbell,squat_rack",5,3,5,1.0
+FSQ,Front Squat,legs,squat,"barbell,squat_rack",2.5,3,6,0.80
 GSQ,Goblet Squat,legs,squat,dumbbells,2,3,8,0.30
+BSS,Bulgarian Split Squat,legs,squat,dumbbells,2,3,10,0.25
 LP,Leg Press,legs,squat,leg_press_machine,5,3,10,1.6
+LEXT,Leg Extension,legs,squat,leg_extension_machine,2.5,3,12,0.55
+RDL,Romanian Deadlift,legs,hinge,barbell,5,3,8,1.0
+DL,Conventional Deadlift,legs,hinge,barbell,5,3,5,1.25
+DBRDL,Dumbbell Romanian Deadlift,legs,hinge,dumbbells,2,3,10,0.40
+HT,Barbell Hip Thrust,legs,hinge,"barbell,flat_bench",5,3,10,1.10
+LC,Seated Leg Curl,legs,hinge,leg_curl_machine,2.5,3,12,0.50
+CR,Standing Calf Raise,calves,hinge,dumbbells,2,3,15,0.45
 BP,Bench Press,chest,horizontal_push,"barbell,flat_bench",2.5,3,5,1.0
 DBP,Dumbbell Bench Press,chest,horizontal_push,"dumbbells,flat_bench",2,3,8,0.38
+IBP,Incline Barbell Press,chest,horizontal_push,"barbell,incline_bench",2.5,3,8,0.82
+IDBP,Incline Dumbbell Press,chest,horizontal_push,"dumbbells,incline_bench",2,3,10,0.32
+CF,Cable Chest Fly,chest,chest_fly,cable_machine,2.5,3,12,0.25
+PU,Push-Up,chest,bodyweight_push,bodyweight,2.5,3,15,0.60
+OHP,Dumbbell Shoulder Press,shoulders,vertical_push,dumbbells,2,3,8,0.35
+BOHP,Barbell Overhead Press,shoulders,vertical_push,barbell,2.5,3,5,1.0
+LR,Dumbbell Lateral Raise,shoulders,vertical_push,dumbbells,1,3,15,0.12
+DIP,Parallel Bar Dip,triceps,vertical_push,dip_bars,2.5,3,8,0.75
+TPD,Triceps Rope Pushdown,triceps,vertical_push,cable_machine,2.5,3,12,0.35
 BR,Barbell Row,back,horizontal_pull,barbell,2.5,3,8,1.0
 DBR,One-Arm Dumbbell Row,back,horizontal_pull,"dumbbells,flat_bench",2,3,10,0.40
 SCR,Seated Cable Row,back,horizontal_pull,cable_machine,2.5,3,10,0.90
-OHP,Dumbbell Shoulder Press,shoulders,vertical_push,dumbbells,2,3,8,0.35
-BOHP,Barbell Overhead Press,shoulders,vertical_push,barbell,2.5,3,5,1.0
+CBR,Chest-Supported Dumbbell Row,back,horizontal_pull,"dumbbells,incline_bench",2,3,10,0.35
+FP,Cable Face Pull,back,horizontal_pull,cable_machine,2.5,3,15,0.25
 LPD,Lat Pulldown,back,vertical_pull,cable_machine,2.5,3,10,1.0
-RDL,Romanian Deadlift,legs,hinge,barbell,5,3,8,1.0
+PUP,Pull-Up,back,vertical_pull,pull_up_bar,2.5,3,8,0.80
+BC,Barbell Biceps Curl,biceps,vertical_pull,barbell,2.5,3,10,0.40
+DBC,Dumbbell Biceps Curl,biceps,vertical_pull,dumbbells,1,3,12,0.18
+PLK,Weighted Plank,core,core,bodyweight,2.5,3,12,0.20

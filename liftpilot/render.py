@@ -13,8 +13,18 @@ def _plan_cell(it: dict) -> str:
 
 
 def render_plan(plan: dict, with_evidence: bool = True) -> str:
-    out = [f"{'#':<2} {'Exercise':<26} {'Action':<9} {'Plan':<18} {'Decided by':<14} Why"]
+    out = []
+    cur_day = None
     for it in plan["items"]:
+        day = it.get("day_label") or ""
+        if day and day != cur_day:
+            if cur_day is not None:
+                out.append("")
+            out.append(f"=== {day} ===")
+            out.append(f"{'#':<2} {'Exercise':<26} {'Action':<9} {'Plan':<18} {'Decided by':<14} Why")
+            cur_day = day
+        elif cur_day is None and not out:
+            out.append(f"{'#':<2} {'Exercise':<26} {'Action':<9} {'Plan':<18} {'Decided by':<14} Why")
         name = it["exercise_name"] + (f" (was {it['swapped_from']})" if it.get("swapped_from") else "")
         by = (plan.get("provider") or "llm") if it["source"] == "llm" else it["source"]
         out.append(f"{it['position']:<2} {name[:26]:<26} {it['action']:<9} {_plan_cell(it):<18} {by:<14} "
